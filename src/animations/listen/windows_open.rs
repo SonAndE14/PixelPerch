@@ -11,7 +11,7 @@ use windows::Win32::Foundation::{HWND, LPARAM};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GA_ROOT, GWL_EXSTYLE, GWL_STYLE, GetAncestor, GetClassNameW, GetWindowLongPtrW, IsWindow,
-    WS_CHILD, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_CHILD, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 use windows::core::BOOL;
 
@@ -111,6 +111,13 @@ fn seed_existing_windows() {
     *KNOWN.lock().unwrap_or_else(|e| e.into_inner()) = existing;
 }
 
+pub fn mark_known(h: isize) {
+    if !is_active() {
+        return;
+    }
+    let _ = remember_known(h);
+}
+
 fn remember_known(h: isize) -> bool {
     let mut known = KNOWN.lock().unwrap_or_else(|e| e.into_inner());
     if known.contains(&h) {
@@ -133,7 +140,7 @@ fn is_create_candidate(hwnd: HWND) -> bool {
             return false;
         }
         let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32;
-        if (ex & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0 | WS_EX_LAYERED.0)) != 0 {
+        if (ex & (WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0)) != 0 {
             return false;
         }
         let mut name = [0u16; 64];
@@ -208,7 +215,12 @@ pub fn on_show(h: isize) {
     }
 
     let hidden = match take_pending(h) {
-        Some(p) => p.hidden.or_else(|| HiddenWindow::hide(h)),
+        Some(p) => {
+            if let Some(ref hw) = p.hidden {
+                hw.ensure_hidden();
+            }
+            p.hidden.or_else(|| HiddenWindow::hide(h))
+        }
         None => {
             mute(h);
             HiddenWindow::hide(h)
@@ -225,6 +237,11 @@ pub fn on_show(h: isize) {
     }) {
         give_back(h);
     }
+}
+
+/// Forgets `h` when hidden so single-instance/tray apps animate on re-open.
+pub fn on_hide(h: isize) {
+    KNOWN.lock().unwrap_or_else(|e| e.into_inner()).retain(|&w| w != h);
 }
 
 /// Forgets `h` once destroyed so a recycled handle isn't permanently ignored.

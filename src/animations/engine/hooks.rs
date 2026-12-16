@@ -427,16 +427,22 @@ unsafe extern "system" fn on_event(
         EVENT_OBJECT_SHOW | EVENT_OBJECT_UNCLOAKED => windows_open::on_show(h),
         EVENT_SYSTEM_FOREGROUND => {
             super::spots::request_refresh();
-            windows_open::on_show(h);
         }
         EVENT_SYSTEM_MINIMIZESTART => {
             notify_gone(h);
+            windows_open::mark_known(h);
             windows_minimize::on_event_minimize(h);
         }
-        EVENT_SYSTEM_MINIMIZEEND => windows_restore::on_event_restore(h),
+        EVENT_SYSTEM_MINIMIZEEND => {
+            windows_open::mark_known(h);
+            windows_restore::on_event_restore(h);
+        }
         EVENT_OBJECT_DESTROY | EVENT_OBJECT_HIDE | EVENT_OBJECT_CLOAKED => {
             notify_gone(h);
             windows_close::on_event_hide_or_destroy(h);
+            if event == EVENT_OBJECT_HIDE {
+                windows_open::on_hide(h);
+            }
             if event == EVENT_OBJECT_DESTROY {
                 windows_open::on_destroy(h);
                 windows_restore::forget_cached(h);
