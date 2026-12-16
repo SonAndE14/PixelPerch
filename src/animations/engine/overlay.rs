@@ -7,11 +7,11 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, GWL_EXSTYLE, GetWindowLongPtrW, HWND_BOTTOM, HWND_NOTOPMOST,
-    HWND_TOPMOST, IsWindow, LWA_ALPHA, RegisterClassExW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
-    SW_HIDE, SW_SHOWNOACTIVATE, SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, ULW_ALPHA,
-    UpdateLayeredWindow, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
-    WS_EX_TRANSPARENT, WS_POPUP,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, GWL_EXSTYLE, GetLayeredWindowAttributes, GetWindowLongPtrW,
+    HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOPMOST, IsWindow, LAYERED_WINDOW_ATTRIBUTES_FLAGS, LWA_ALPHA, RegisterClassExW,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOWNOACTIVATE, SetLayeredWindowAttributes,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, ULW_ALPHA, UpdateLayeredWindow, WNDCLASSEXW, WS_EX_LAYERED,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 use windows::core::{PCWSTR, w};
 
@@ -26,12 +26,15 @@ pub const OVERLAY_CLASS: PCWSTR = w!("PixelPerchAnim");
 pub struct HiddenWindow {
     hwnd: isize,
     orig_ex: isize,
+    was_layered: bool,
+    orig_key: COLORREF,
+    orig_alpha: u8,
+    orig_flags: LAYERED_WINDOW_ATTRIBUTES_FLAGS,
 }
 
 impl HiddenWindow {
-    /// Tries to hide `hwnd` via `LWA_ALPHA = 0`. Returns `None` if the window
-    /// already uses `WS_EX_LAYERED` (e.g. transparent/acrylic layered windows)
-    /// or cannot be modified (e.g. elevated UIPI window).
+    /// Tries to hide `hwnd` via `LWA_ALPHA = 0`, preserving any existing
+    /// `WS_EX_LAYERED` attributes if the window already uses `SetLayeredWindowAttributes`.
     pub fn hide(hwnd: isize) -> Option<HiddenWindow> {
         let w = HWND(hwnd as *mut _);
         unsafe {
@@ -39,18 +42,43 @@ impl HiddenWindow {
                 return None;
             }
             let ex = GetWindowLongPtrW(w, GWL_EXSTYLE);
-            if (ex & WS_EX_LAYERED.0 as isize) != 0 {
-                return None;
+            let was_layered = (ex & WS_EX_LAYERED.0 as isize) != 0;
+            let mut orig_key = COLORREF(0);
+            let mut orig_alpha = 255u8;
+            let mut orig_flags = LWA_ALPHA;
+
+            if was_layered {
+                if GetLayeredWindowAttributes(w, Some(&mut orig_key), Some(&mut orig_alpha), Some(&mut orig_flags)).is_err() {
+                    return None;
+                }
+            } else {
+                let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+                if (GetWindowLongPtrW(w, GWL_EXSTYLE) & WS_EX_LAYERED.0 as isize) == 0 {
+                    return None;
+                }
             }
-            let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
-            if (GetWindowLongPtrW(w, GWL_EXSTYLE) & WS_EX_LAYERED.0 as isize) == 0 {
-                return None;
-            }
+
             if SetLayeredWindowAttributes(w, COLORREF(0), 0, LWA_ALPHA).is_err() {
-                let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, ex);
+                if !was_layered {
+                    let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, ex);
+                }
                 return None;
             }
-            Some(HiddenWindow { hwnd, orig_ex: ex })
+            Some(HiddenWindow { hwnd, orig_ex: ex, was_layered, orig_key, orig_alpha, orig_flags })
+        }
+    }
+
+    /// Re-asserts `LWA_ALPHA = 0` in case `ShowWindow` initialization reset it.
+    pub fn ensure_hidden(&self) {
+        let w = HWND(self.hwnd as *mut _);
+        unsafe {
+            if !w.is_invalid() && IsWindow(Some(w)).as_bool() {
+                let ex = GetWindowLongPtrW(w, GWL_EXSTYLE);
+                if (ex & WS_EX_LAYERED.0 as isize) == 0 {
+                    let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+                }
+                let _ = SetLayeredWindowAttributes(w, COLORREF(0), 0, LWA_ALPHA);
+            }
         }
     }
 
@@ -64,8 +92,12 @@ impl Drop for HiddenWindow {
         let w = HWND(self.hwnd as *mut _);
         unsafe {
             if !w.is_invalid() && IsWindow(Some(w)).as_bool() {
-                let _ = SetLayeredWindowAttributes(w, COLORREF(0), 255, LWA_ALPHA);
-                let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, self.orig_ex);
+                if self.was_layered {
+                    let _ = SetLayeredWindowAttributes(w, self.orig_key, self.orig_alpha, self.orig_flags);
+                } else {
+                    let _ = SetLayeredWindowAttributes(w, COLORREF(0), 255, LWA_ALPHA);
+                    let _ = SetWindowLongPtrW(w, GWL_EXSTYLE, self.orig_ex);
+                }
             }
         }
     }
