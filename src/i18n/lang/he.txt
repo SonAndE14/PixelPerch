@@ -9,7 +9,13 @@
 +{} background	+{} ברקע
 +{} more	+{} נוספים
 0 min	0 דק'
+1 day	יום אחד
 1 event	אירוע אחד
+1 hour	שעה אחת
+1 min	דקה
+10 min	10 דק'
+30 min	30 דק'
+6 hours	6 שעות
 7 days	7 ימים
 A note before events	תזכורת לפני אירועים
 A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
@@ -44,6 +50,7 @@ Assistants	עוזרים
 Auto	אוטומטי
 Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
+Automatic categories	קטגוריות אוטומטיות
 Background	רקע
 Battery opens	לחיצה על הסוללה פותחת
 Behaviour	התנהגות
@@ -67,10 +74,12 @@ Cancel	ביטול
 Caps Lock	Caps Lock
 Cast	העברה
 Change	שנה
+Change it by itself	החלפה אוטומטית
 Changing…	משנה…
 Check for updates	בדוק אם יש עדכונים
 Checking the link…	בודק את הקישור…
 Choose files	בחר קבצים
+Choose folder	בחירת תיקייה
 City	עיר
 Clear	נקה
 Clear all	נקה הכול
@@ -115,6 +124,7 @@ Copy the link, then press Paste link.	העתק את הקישור ולאחר מכ
 Copy “Secret address in iCal format”, then press Paste link.	העתק את "כתובת סודית בפורמט iCal" ולאחר מכן לחץ על "הדבק קישור".
 Couldn't be opened	לא ניתן היה לפתוח
 Couldn't keep a copy of your own wallpaper, so nothing was changed	לא ניתן היה לשמור עותק של תמונת הרקע שלך, ולכן לא שונה דבר
+Couldn't open the picture	לא ניתן לפתוח את התמונה
 Couldn't save the picture	לא ניתן היה לשמור את התמונה
 Couldn't save the picture: {}	לא ניתן היה לשמור את התמונה: {}
 Counts an app's new notifications on its icon	סופר את ההודעות החדשות של יישום על הסמל שלו
@@ -205,6 +215,7 @@ How fast the dock moves	באיזו מהירות תחנת העגינה זזה
 How large the app icons are	גודל סמלי היישומים
 How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
 How long volume, caps lock… popups stay	כמה זמן נשארים חלונות כמו עוצמת קול ו-Caps Lock
+How often, while the switch above is on	כל כמה זמן, כשהמתג שלמעלה פועל
 How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
 How thick the dock is	עובי תחנת העגינה
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
@@ -324,12 +335,15 @@ No more fit	אין מקום ליותר
 No networks found	לא נמצאו רשתות
 No output device	אין התקן פלט
 No paired devices	אין התקנים מותאמים
+No pictures in that folder	אין תמונות בתיקייה הזאת
 No place by that name	אין מקום בשם הזה
 No screenshot	אין צילום מסך
 No sound device	אין התקן קול
 No wireless displays found	לא נמצאו צגים אלחוטיים
+None picked: the section the tab's switch is on	ללא בחירה: הקטע שהמתג של הכרטיסייה נמצא בו
 None. Use the bell-off button on a notification to mute its app.	אין. השתמש בלחצן הפעמון המושתק בהודעה כדי להשתיק את היישום שלה.
 None. Use the button on a clipboard item to skip its app.	אין. השתמש בלחצן שבפריט בלוח ההעתקה כדי לדלג על היישום שלו.
+None: the internet's sections only	ללא: רק הקטעים של האינטרנט
 Normal	רגיל
 Not adjustable on this screen	לא ניתן לכוונן במסך זה
 Not all converted	לא הכול הומר
@@ -372,6 +386,7 @@ On the closed island, between the cover and the bars	באי הסגור, בין �
 On the island, 10 minutes before each one starts	באי, 10 דקות לפני תחילת כל אחד
 On the left, under “Settings for my calendars”, pick a calendar.	בצד שמאל, תחת "Settings for my calendars", בחר לוח שנה.
 One moment	רגע אחד
+One of them at random each time	אחת מהן באקראי בכל פעם
 Only icons on the buttons	סמלים בלבד על הלחצנים
 Only read: PixelPerch never changes your calendar.	קריאה בלבד: PixelPerch לעולם לא משנה את לוח השנה שלך.
 Only that screen's	רק של אותו מסך
@@ -385,6 +400,7 @@ Open after hovering	פתיחה אחרי ריחוף
 Open config file	פתח את קובץ התצורה
 Open corners	פינות במצב פתוח
 Open data folder	פתח את תיקיית הנתונים
+Open folder	פתיחת תיקייה
 Open height	גובה במצב פתוח
 Open network	רשת פתוחה
 Open width	רוחב במצב פתוח
@@ -403,6 +419,7 @@ Paused	מושהה
 Permission wasn't given	ההרשאה לא ניתנה
 Photos	תמונות
 Pick an area or a window, from any app	בחר אזור או חלון, מכל יישום
+Pictures folder	תיקיית התמונות
 Pin to taskbar	הצמד לשורת המשימות
 Pinned	מוצמד
 Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
@@ -482,6 +499,7 @@ Show notch	הצג את האי
 Show notifications	הצג הודעות
 Show tray icon	הצג סמל במגש המערכת
 Showers	ממטרים
+Shown as one more section, beside the internet's	מוצג כקטע נוסף, לצד אלה של האינטרנט
 Shown when you have more than one; a click switches	מוצגת כשיש יותר משפה אחת; לחיצה מחליפה
 Shows when it's muted or in use; a click opens its settings	מוצג כשהוא מושתק או בשימוש; לחיצה פותחת את ההגדרות שלו
 Shrink to a thin line so it never covers tabs	התכווץ לקו דק כדי לא להסתיר כרטיסיות
@@ -610,6 +628,7 @@ Updated	עודכן
 Updates	עדכונים
 Updates come from the Microsoft Store	העדכונים מגיעים מ-Microsoft Store
 Use PixelPerch's taskbar	השתמש בשורת המשימות של PixelPerch
+Use internet only	שימוש באינטרנט בלבד
 VPN	VPN
 Version {}	גרסה {}
 Violet	סגול
@@ -633,6 +652,7 @@ When nothing is playing	כששום דבר לא מתנגן
 When several apps have music, the island shows this one	כשכמה יישומים מנגנים מוזיקה, האי מציג את זה
 Where PixelPerch goes	לאן PixelPerch יותקן
 Where things are kept, and the version	איפה הדברים נשמרים, והגרסה
+Where your pictures are	איפה התמונות שלך
 Which assistants the AI tab shows	אילו עוזרים מוצגים בכרטיסיית הבינה המלאכותית
 Which monitor shows the island	באיזה צג האי מוצג
 Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
