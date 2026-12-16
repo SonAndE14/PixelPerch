@@ -203,7 +203,7 @@ pub unsafe fn window_rect(hwnd: HWND) -> Option<RectI> {
             GetWindowRect(hwnd, &mut r).ok()?;
         }
         let rect = RectI { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-        (rect.width() > 0 && rect.height() > 0).then_some(rect)
+        (rect.left > -10000 && rect.top > -10000 && rect.width() > 0 && rect.height() > 0).then_some(rect)
     }
 }
 
@@ -295,7 +295,8 @@ pub fn capture_print_window(hwnd: HWND) -> Option<Snapshot> {
         let mut cropped: Option<Vec<u8>> = None;
         if let Ok(bmp) = ok_bmp {
             let old = SelectObject(dc, bmp.into());
-            let printed = PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT).as_bool();
+            let printed = PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT).as_bool()
+                || PrintWindow(hwnd, dc, 0).as_bool();
             let _ = GdiFlush();
             if printed && !bits.is_null() {
                 let raw = std::slice::from_raw_parts(bits.cast::<u8>(), ww as usize * wh as usize * 4);

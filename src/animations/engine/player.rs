@@ -21,7 +21,7 @@ use crate::layout::RectI;
 use crate::log;
 
 const EXIT_WAIT_MS: u64 = 240;
-const ENTRANCE_PAINT_WAIT_MS: u64 = 280;
+const ENTRANCE_PAINT_WAIT_MS: u64 = 550;
 
 static GONE_SIGNAL: (Mutex<(isize, u64)>, Condvar) = (Mutex::new((0, 0)), Condvar::new());
 static JOB_SEQ: AtomicU64 = AtomicU64::new(0);
@@ -313,17 +313,27 @@ fn resolve_entrance_snapshot(
     let w = HWND(hwnd as *mut _);
     if kind == Kind::Restore {
         let start = Instant::now();
-        while unsafe { IsWindow(Some(w)).as_bool() && IsIconic(w).as_bool() } {
+        // Wait for SW_RESTORE / Windows to un-iconify and move the window back
+        // onto the desktop from its parked (-32000, -32000) coordinates.
+        loop {
+            let iconic = unsafe { !IsWindow(Some(w)).as_bool() || IsIconic(w).as_bool() };
+            let on_screen = unsafe { window_rect(w) }.is_some_and(|r| r.width() >= 32 && r.height() >= 32);
+            if !iconic && on_screen {
+                break;
+            }
             if stop.load(Ordering::Relaxed)
                 || JOB_SEQ.load(Ordering::Acquire) != seq
-                || start.elapsed().as_millis() as u64 >= 140
+                || start.elapsed().as_millis() as u64 >= 260
             {
                 break;
             }
             std::thread::sleep(Duration::from_millis(8));
         }
         if let Some(mut snap) = cached {
-            if let Some(r) = unsafe { window_rect(w) } {
+            if let Some(r) = unsafe { window_rect(w) }
+                && r.width() >= 32
+                && r.height() >= 32
+            {
                 snap.rect = r;
             }
             return Some(snap);
