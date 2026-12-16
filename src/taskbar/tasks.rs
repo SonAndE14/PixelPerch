@@ -71,20 +71,23 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 /// The pin a window goes under: the one with its own app id, else the first
-/// of its program. Two profiles of a browser share the program.
+/// of its program.
 fn pin_of(w: &TaskWindow, pins: &[PinKeys]) -> Option<usize> {
     let by_id = |p: &PinKeys| matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
     pins.iter().position(by_id).or_else(|| pins.iter().position(|p| matches_pin(w, p)))
 }
 
 pub fn matches_pin(w: &TaskWindow, p: &PinKeys) -> bool {
-    let by_id = matches!((p.aumid.as_deref(), w.aumid.as_deref()), (Some(a), Some(b)) if same(a, b));
-    // A browser's installed web app runs from the browser's program but is
-    // an app of its own (#54): only its id joins it to a pin.
-    let web_app = w.aumid.as_deref().is_some_and(is_web_app);
-    // A pin of one browser profile isn't another profile's (#128).
-    let other_profile = p.aumid.as_deref().is_some_and(is_profile) && w.aumid.is_some();
-    by_id || (!web_app && !other_profile && p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe)))
+    let named = |id: &Option<String>| id.clone().filter(|s| !s.is_empty());
+    match (named(&p.aumid), named(&w.aumid)) {
+        // Both name an app: as on Windows, that alone decides. A browser's
+        // profiles each name their own, so each has its own button (#173).
+        (Some(pin), Some(win)) => same(&pin, &win),
+        // A browser's installed web app runs from the browser's program but
+        // is an app of its own (#54): only its id joins it to a pin.
+        (None, Some(win)) if is_web_app(&win) => false,
+        _ => p.exe.as_deref().is_some_and(|e| same_program(e, &w.exe)),
+    }
 }
 
 /// A website installed as an app from Chrome, Edge or another Chromium
@@ -93,20 +96,16 @@ pub fn is_web_app(aumid: &str) -> bool {
     aumid.contains("_crx_")
 }
 
-/// The id of one profile of a Chromium browser, other than its first: the
-/// browser's, then `.UserData.` and the profile's name.
-fn is_profile(aumid: &str) -> bool {
-    aumid.contains(".UserData.")
-}
-
 /// `<root>\app-<version>\<name>`, lowercased: an app that updates itself
 /// into version folders, with its updater in `<root>` (Discord, Slack...).
+/// Some name the folders after their program: `Zalo-<version>\Zalo.exe`.
 /// Its windows name no app id of their own, so the program is all there is.
 fn versioned(exe: &str) -> Option<(String, String)> {
     let lower = exe.to_lowercase();
     let mut parts = lower.rsplitn(3, '\\');
     let (name, dir, root) = (parts.next()?, parts.next()?, parts.next()?);
-    let version = dir.strip_prefix("app-")?;
+    let own = || dir.strip_prefix(name.strip_suffix(".exe")?)?.strip_prefix('-');
+    let version = dir.strip_prefix("app-").or_else(own)?;
     (version.starts_with(|c: char| c.is_ascii_digit()) && !root.is_empty()).then(|| (root.to_string(), name.to_string()))
 }
 
@@ -121,8 +120,9 @@ fn is_web_helper(pin: &str, win: &str) -> bool {
 }
 
 /// Whether a pin's program `pin` is the window's program `win`: the same
-/// file, or the one that draws its windows, or the same self-updating app in another version folder, or its
-/// updater (what its shortcuts start).
+/// file, or the one that draws its windows, or the same self-updating app in
+/// another version folder, or what its shortcuts start beside those folders:
+/// its updater, or a launcher with the program's own name.
 fn same_program(pin: &str, win: &str) -> bool {
     if same(pin, win) || is_web_helper(pin, win) {
         return true;
@@ -130,7 +130,7 @@ fn same_program(pin: &str, win: &str) -> bool {
     let Some((root, name)) = versioned(win) else { return false };
     match versioned(pin) {
         Some((r, n)) => r == root && n == name,
-        None => pin.to_lowercase().rsplit_once('\\').is_some_and(|(r, file)| file == "update.exe" && r == root),
+        None => pin.to_lowercase().rsplit_once('\\').is_some_and(|(r, file)| (file == "update.exe" || file == name) && r == root),
     }
 }
 
@@ -489,8 +489,27 @@ mod tests {
         assert_eq!(windows(vec![pin(main), pin(work), pin(home)]), [(true, vec![2]), (true, vec![1]), (true, vec![3])]);
         // One profile pinned: the others aren't its windows.
         assert_eq!(windows(vec![pin(work)]), [(true, vec![1]), (false, vec![2]), (false, vec![3])]);
-        // Only the browser pinned: it takes them all, as before.
-        assert_eq!(windows(vec![pin(main)]), [(true, vec![1, 2, 3])]);
+        // Only the browser pinned: the other profiles still have their own (#173).
+        assert_eq!(windows(vec![pin(main)]), [(true, vec![2]), (false, vec![1]), (false, vec![3])]);
+    }
+
+    #[test]
+    fn without_an_app_id_on_both_sides_the_program_groups_them() {
+        let chrome = r"C:\Program Files\Google\Chrome\Application\chrome.exe";
+        let windows = |pin: PinKeys, ids: [Option<&str>; 3]| {
+            let mut t = TaskList::new();
+            t.set_pins(vec![pin]);
+            for (h, id) in (1..).zip(ids) {
+                t.upsert(w(h, chrome, id));
+            }
+            t.groups().iter().map(|g| g.windows.clone()).collect::<Vec<_>>()
+        };
+        // Pinned as a program, with no profile named: it takes every one's.
+        assert_eq!(windows(pin_exe(chrome), [Some("Chrome"), Some("Chrome.UserData.Profile1"), None]), [vec![1, 2, 3]]);
+        // Windows that name no app id stay with their program's pin.
+        let named = PinKeys { aumid: Some("Chrome".into()), exe: Some(chrome.into()) };
+        assert_eq!(windows(named.clone(), [None, None, Some("Chrome")]), [vec![1, 2, 3]]);
+        assert_eq!(windows(named, [None, Some(""), Some("Chrome.UserData.Profile1")]), [vec![1, 2], vec![3]]);
     }
 
     fn keys(t: &TaskList) -> Vec<String> {
@@ -550,6 +569,22 @@ mod tests {
         assert!(!matches_pin(&win(discord), &pin_exe(r"C:\Users\u\AppData\Local\Slack\Update.exe")));
         // A folder merely named like that elsewhere doesn't join apps.
         assert!(!matches_pin(&win(r"C:\Tools\app-1\Discord.exe"), &pin_exe(r"C:\Other\app-2\Discord.exe")));
+    }
+
+    #[test]
+    fn version_folders_named_after_the_program_join_its_launcher() {
+        let win = |exe: &str| w(1, exe, None);
+        let zalo = r"C:\Users\u\AppData\Local\Programs\Zalo\Zalo-26.12.10\Zalo.exe";
+        // Its shortcut starts a launcher beside the version folders.
+        assert!(matches_pin(&win(zalo), &pin_exe(r"C:\Users\u\AppData\Local\Programs\Zalo\Zalo.exe")));
+        // A pin made from an older version's window.
+        assert!(matches_pin(&win(zalo), &pin_exe(r"C:\Users\u\AppData\Local\Programs\Zalo\Zalo-26.9.10\Zalo.exe")));
+        // Another program there, or one of the same name elsewhere, is not it.
+        assert!(!matches_pin(&win(zalo), &pin_exe(r"C:\Users\u\AppData\Local\Programs\Zalo\sl.exe")));
+        assert!(!matches_pin(&win(zalo), &pin_exe(r"C:\Other\Zalo.exe")));
+        // A folder that isn't a version, or is named after something else.
+        assert!(!matches_pin(&win(r"C:\Tools\Zalo-old\Zalo.exe"), &pin_exe(r"C:\Tools\Zalo.exe")));
+        assert!(!matches_pin(&win(r"C:\Tools\Other-2.0\Zalo.exe"), &pin_exe(r"C:\Tools\Zalo.exe")));
     }
 
     #[test]

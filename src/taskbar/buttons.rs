@@ -18,7 +18,7 @@ use super::jumplist::{self, JumpAction};
 use super::pins::{self, PinTarget};
 use super::tasks::{self, Group, TaskClick, TaskWindow, click_action};
 use super::tray::host::Icon;
-use super::{Host, LANG_MS, TIMER_FADE, TIMER_LANG, TIMER_TRAY_MENU, WM_MOUSELEAVE, badges, icons, lang, point, winwatch};
+use super::{Host, LANG_MS, TIMER_FADE, TIMER_LANG, TIMER_TRAY_MENU, WM_MOUSELEAVE, badges, icons, lang, point, relaunch, winwatch};
 use crate::config::{BarApps, BarHide, Rgba};
 use crate::events::AppEvent;
 use crate::layout::{RectF, RectI};
@@ -466,10 +466,24 @@ impl Host {
                 let custom = if has_icon && !named { icons::custom_window_icon(w.hwnd, &w.exe) } else { None };
                 let window = (!has_icon).then(|| icons::window_source(w.hwnd));
                 let custom = custom.filter(|_| uses_window_icon(has_icon, named, true)).map(|icon| icons::custom_source(w.hwnd, icon));
-                icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own, window, custom)
+                let mut v = icon_order(self.pin_entry(g), Some(pins::entry_for_window(w)), &w.exe, &own, window, custom);
+                // As on Windows: the icon the window asks for (a browser
+                // profile's, with its picture), unless it's under a pin.
+                if let Some(icon) = self.own_relaunch(g).and_then(relaunch::icon) {
+                    v.insert(0, icon);
+                }
+                v
             }
             None => self.pin_entry(g).into_iter().collect(),
         }
+    }
+
+    /// The window whose own icon, name and command the button takes, as on
+    /// Windows' taskbar: an unpinned app's first window, when it names its
+    /// own app id (they come with one).
+    fn own_relaunch(&self, g: &Group) -> Option<isize> {
+        let w = self.first_window(g).filter(|_| g.pin.is_none())?;
+        w.aumid.as_ref().filter(|a| !a.is_empty()).map(|_| w.hwnd)
     }
 
     /// What opens the app (and what pinning it saves): its pin, else its
@@ -484,6 +498,9 @@ impl Host {
     /// The app's name as Start shows it, else its window's title, else its
     /// program's.
     fn group_name(&self, g: &Group) -> String {
+        if let Some(name) = self.own_relaunch(g).and_then(|h| relaunch::of_window(h)?.1) {
+            return name;
+        }
         let shell = self
             .pin_entry(g)
             .into_iter()
@@ -500,6 +517,9 @@ impl Host {
     /// The application's own display name for the menu's launch row (never a
     /// document or channel window title).
     fn app_menu_name(&self, g: &Group) -> String {
+        if let Some(name) = self.own_relaunch(g).and_then(|h| relaunch::of_window(h)?.1) {
+            return name;
+        }
         let shell = self
             .pin_entry(g)
             .into_iter()
@@ -538,6 +558,12 @@ impl Host {
 
     /// Opens the app (a new window when it's running).
     pub(super) fn launch_group(&self, g: &Group) {
+        // A window that says how it's reopened (a browser: in its profile).
+        if let Some((l, _)) = self.own_relaunch(g).and_then(relaunch::of_window)
+            && relaunch::open(&l)
+        {
+            return;
+        }
         let Some(e) = self.launch_entry(g) else { return };
         if !pins::launch(&e)
             && let Some(w) = self.first_window(g)

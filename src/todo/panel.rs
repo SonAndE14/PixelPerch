@@ -184,7 +184,7 @@ impl TodoPanel {
         let rows: Vec<Option<usize>> = (0..open).map(Some).chain((done > 0).then_some(None)).chain((open..self.items.len()).filter(|_| self.show_done).map(Some)).collect();
         let all = rows.len() as f32 * (ROW_H + ROW_GAP) - ROW_GAP;
         self.scroll = self.scroll.min(all - list.h).max(0.0);
-        crate::ui::scroll::report(list, self.scroll, all, false);
+        crate::ui::scroll::report(list, self.scroll, all, false, WHEEL_STEP);
         p.push_clip(list);
         for (k, what) in rows.iter().enumerate() {
             let row = RectF { y: list.y + k as f32 * (ROW_H + ROW_GAP) - self.scroll, h: ROW_H, ..list };

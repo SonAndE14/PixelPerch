@@ -138,7 +138,7 @@ impl NotesPanel {
         self.list = list;
         let all = self.notes.len() as f32 * (ROW_H + ROW_GAP) - ROW_GAP;
         self.scroll = self.scroll.min(all - list.h).max(0.0);
-        crate::ui::scroll::report(list, self.scroll, all, false);
+        crate::ui::scroll::report(list, self.scroll, all, false, WHEEL_STEP);
         p.push_clip(list);
         for (i, n) in self.notes.iter().enumerate() {
             let row = RectF { y: list.y + i as f32 * (ROW_H + ROW_GAP) - self.scroll, h: ROW_H, ..list };

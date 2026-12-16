@@ -4,6 +4,7 @@
 //! reminders count them (see `remind::now`).
 
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, TimeZone, Utc};
 
@@ -14,8 +15,6 @@ use super::zone::Named;
 const MOST_TIMES: usize = 1000;
 /// The most events read from one file, and kept from it.
 const MOST_EVENTS: usize = 20_000;
-/// The longest a title is kept.
-const TITLE_MOST: usize = 200;
 /// Years outside these are taken for "never" or a mistake, and left out.
 const YEARS: std::ops::RangeInclusive<i32> = 1900..=2200;
 /// The longest an event is taken to last (minutes): a year.
@@ -27,7 +26,7 @@ const NAMELESS: &str = k!("Busy");
 /// One event, or one time of a repeating one.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Event {
-    pub title: String,
+    pub title: Arc<str>,
     /// Local minutes since 1970.
     pub start: i64,
     pub end: i64,
@@ -179,7 +178,7 @@ fn zone_named(name: &str) -> Zone {
 /// An event as written in the file.
 struct Raw {
     uid: String,
-    title: String,
+    title: Arc<str>,
     start: When,
     end: Option<When>,
     /// Minutes, from DURATION.
@@ -221,7 +220,7 @@ impl Raw {
         let first = |name: &str| find(name).and_then(|p| p.times().into_iter().next());
         Some(Raw {
             uid: find("UID").map(|p| p.value.clone()).unwrap_or_default(),
-            title: find("SUMMARY").map(|p| unescape(&p.value).chars().take(TITLE_MOST).collect::<String>()).filter(|t| !t.trim().is_empty()).unwrap_or_else(|| crate::i18n::tr(NAMELESS).into()),
+            title: find("SUMMARY").map(|p| unescape(&p.value)).filter(|t| !t.trim().is_empty()).map(Arc::from).unwrap_or_else(|| crate::i18n::tr(NAMELESS).into()),
             start: first("DTSTART")?,
             end: first("DTEND"),
             duration: find("DURATION").and_then(|p| duration(&p.value)),
@@ -396,7 +395,7 @@ mod tests {
         ));
         let starts: Vec<i64> = e.iter().map(|e| e.start).collect();
         assert_eq!(starts, [1, 15, 22].map(|d| day(2026, 12, d) + 18 * 60));
-        assert!(e.iter().all(|e| e.end - e.start == 60 && e.title == "Gym"));
+        assert!(e.iter().all(|e| e.end - e.start == 60 && e.title.as_ref() == "Gym"));
     }
 
     #[test]
@@ -414,7 +413,7 @@ mod tests {
             "BEGIN:VEVENT\r\nUID:m\r\nSUMMARY:Sync\r\nDTSTART:20261201T100000Z\r\nRRULE:FREQ=DAILY;COUNT=3\r\nEND:VEVENT\r\n\
              BEGIN:VEVENT\r\nUID:m\r\nRECURRENCE-ID:20261202T100000Z\r\nSUMMARY:Sync (moved)\r\nDTSTART:20261202T150000Z\r\nEND:VEVENT\r\n",
         ));
-        let got: Vec<(i64, &str)> = e.iter().map(|e| (e.start, e.title.as_str())).collect();
+        let got: Vec<(i64, &str)> = e.iter().map(|e| (e.start, e.title.as_ref())).collect();
         assert_eq!(got, [(day(2026, 12, 1) + 600, "Sync"), (day(2026, 12, 2) + 900, "Sync (moved)"), (day(2026, 12, 3) + 600, "Sync")]);
     }
 
@@ -425,13 +424,21 @@ mod tests {
              BEGIN:VEVENT\r\nUID:t\r\nSUMMARY:Lunch\\, with Sam\\; then a ve\r\n ry long walk\r\nDTSTART:20261210T120000Z\r\nEND:VEVENT\r\n",
         ));
         assert_eq!(e.len(), 1);
-        assert_eq!(e[0].title, "Lunch, with Sam; then a very long walk");
+        assert_eq!(e[0].title.as_ref(), "Lunch, with Sam; then a very long walk");
+    }
+
+    #[test]
+    fn a_long_title_is_kept_whole() {
+        let long = "Quarterly planning, ".repeat(20);
+        let e = all(&cal(&format!("BEGIN:VEVENT\r\nUID:l\r\nSUMMARY:{}\r\nDTSTART:20261210T120000Z\r\nEND:VEVENT\r\n", long.replace(',', "\\,"))));
+        assert!(long.chars().count() > 200);
+        assert_eq!(e[0].title.as_ref(), long);
     }
 
     #[test]
     fn a_duration_gives_the_end_and_a_nameless_event_has_a_title() {
         let e = all(&cal("BEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261210T090000Z\r\nDURATION:PT1H30M\r\nEND:VEVENT\r\n"));
-        assert_eq!((e[0].end - e[0].start, e[0].title.as_str()), (90, "Busy"));
+        assert_eq!((e[0].end - e[0].start, e[0].title.as_ref()), (90, "Busy"));
     }
 
     #[test]
@@ -444,7 +451,7 @@ mod tests {
              BEGIN:VEVENT\r\nUID:d\r\nRECURRENCE-ID:99991231T235959Z\r\nSUMMARY:x\r\nDTSTART:20261211T090000Z\r\nEND:VEVENT\r\n",
         );
         let e = read(&odd, 0, day(2030, 1, 1), &ist).unwrap();
-        let titles: Vec<&str> = e.iter().map(|e| e.title.as_str()).collect();
+        let titles: Vec<&str> = e.iter().map(|e| e.title.as_ref()).collect();
         assert_eq!(titles, ["long", "x"]);
     }
 
@@ -475,7 +482,7 @@ mod tests {
     }
 
     #[test]
-    fn a_huge_calendar_is_cut_short_and_long_titles_too() {
+    fn the_event_count_is_bounded_and_full_titles_are_kept() {
         let many: String = (0..MOST_EVENTS + 50)
             .map(|i| format!("BEGIN:VEVENT\r\nUID:{i}\r\nSUMMARY:x\r\nDTSTART:20261210T{:02}{:02}00Z\r\nEND:VEVENT\r\n", (i / 60) % 24, i % 60))
             .collect();
@@ -484,7 +491,7 @@ mod tests {
         let daily: String = (0..30).map(|i| format!("BEGIN:VEVENT\r\nUID:{i}\r\nSUMMARY:x\r\nDTSTART:20260101T0900{:02}Z\r\nRRULE:FREQ=MINUTELY\r\nEND:VEVENT\r\n", i)).collect();
         assert!(all(&cal(&daily)).len() <= MOST_EVENTS);
         let long = all(&cal(&format!("BEGIN:VEVENT\r\nUID:a\r\nSUMMARY:{}\r\nDTSTART:20261210T090000Z\r\nEND:VEVENT\r\n", "y".repeat(5000))));
-        assert_eq!(long[0].title.chars().count(), TITLE_MOST);
+        assert_eq!(long[0].title.chars().count(), 5000);
     }
 
     #[test]

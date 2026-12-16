@@ -1,6 +1,7 @@
 //! A look at the file selected in Explorer or on the desktop: Space opens
 //! it, the arrow keys go on to the next file, Space or Esc closes it.
-//! Explorer keeps the keyboard all the while.
+//! Explorer keeps the keyboard all the while. In a folder's look, a click
+//! on an item shows that one, a double click opens it.
 
 pub mod content;
 pub mod handler;
@@ -21,7 +22,7 @@ use crate::render::device::RenderDevice;
 use crate::ui::painter::TextCache;
 use content::Loaded;
 use keys::Keys;
-use window::PreviewWindow;
+use window::{Hit, PreviewWindow};
 
 /// How often the selection is looked at while a preview is up.
 const FOLLOW_MS: u32 = 150;
@@ -32,13 +33,17 @@ pub struct News {
     session: u64,
     /// The file to show; `None`: still the same one, or none is selected.
     file: Option<Box<Loaded>>,
+    /// Gone to from a folder's look, not selected in Explorer.
+    went: bool,
 }
 
 struct Ask {
     session: u64,
     explorer: isize,
-    /// The file on view, not worth loading again.
+    /// The file selected when it was last looked at, not worth loading again.
     shown: Option<String>,
+    /// Load this one instead of what is selected.
+    go: Option<String>,
 }
 
 /// Switched off: nothing of it stays.
@@ -56,11 +61,14 @@ pub enum Signal {
     Open = 3,
     /// The wheel, with its turn.
     Wheel = 4,
+    /// A click, or a double click, with where it was.
+    Click = 5,
+    Twice = 6,
 }
 
 impl Signal {
     pub fn from_id(id: usize) -> Option<Signal> {
-        [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel].into_iter().find(|s| *s as usize == id)
+        [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel, Signal::Click, Signal::Twice].into_iter().find(|s| *s as usize == id)
     }
 }
 
@@ -75,6 +83,11 @@ pub struct Preview {
     waiting: bool,
     window: Option<PreviewWindow>,
     text: TextCache,
+    /// What was shown before the one on view, while going through folders;
+    /// the first of them is what Explorer has selected.
+    trail: Vec<String>,
+    /// The item a click went to: a double click opens it.
+    clicked: Option<String>,
 }
 
 impl Preview {
@@ -89,16 +102,34 @@ impl Preview {
                 while let Ok(newer) = asked.try_recv() {
                     a = newer;
                 }
-                let path = selection::selected(HWND(a.explorer as *mut _));
-                let file = path.filter(|p| a.shown.as_ref() != Some(p)).map(|p| Box::new(content::load(&p)));
-                answer.send(AppEvent::Preview(News { session: a.session, file }));
+                let went = a.go.is_some();
+                let file = match a.go {
+                    Some(p) => Some(Box::new(content::load(&p))),
+                    None => {
+                        let path = selection::selected(HWND(a.explorer as *mut _));
+                        path.filter(|p| a.shown.as_ref() != Some(p)).map(|p| Box::new(content::load(&p)))
+                    }
+                };
+                answer.send(AppEvent::Preview(News { session: a.session, file, went }));
             }
         });
         if let Err(e) = spawned {
             log::debug(&format!("preview thread failed: {e}"));
         }
         let keys = Keys::start(tx.hwnd()).inspect_err(|e| log::debug(e)).ok();
-        Preview { tx, timer, ask, _keys: keys, explorer: None, session: 0, waiting: false, window: None, text: TextCache::default() }
+        Preview {
+            tx,
+            timer,
+            ask,
+            _keys: keys,
+            explorer: None,
+            session: 0,
+            waiting: false,
+            window: None,
+            text: TextCache::default(),
+            trail: Vec::new(),
+            clicked: None,
+        }
     }
 
     pub fn on_signal(&mut self, s: Signal, lp: LPARAM, dev: &RenderDevice, theme: &Theme) {
@@ -118,6 +149,44 @@ impl Preview {
                     w.scroll(lp.0 as i32, dev, &self.text, theme);
                 }
             }
+            Signal::Click => self.click(lp.0),
+            Signal::Twice => {
+                // The first click already went there; this opens it.
+                if let Some(p) = self.clicked.take() {
+                    self.close();
+                    crate::taskbar::pins::launch(&p);
+                }
+            }
+        }
+    }
+
+    /// An item of the folder on view shows; the back button, what was before.
+    fn click(&mut self, lp: isize) {
+        let Some(w) = &self.window else { return };
+        self.clicked = None;
+        let go = match w.hit(lp) {
+            Some(Hit::Item(i)) => {
+                let Some(p) = w.item_path(i) else { return };
+                self.trail.push(w.file().path.clone());
+                self.clicked = Some(p.clone());
+                p
+            }
+            Some(Hit::Back) => match self.trail.pop() {
+                Some(p) => p,
+                None => return,
+            },
+            None => return,
+        };
+        self.go(go);
+    }
+
+    fn go(&mut self, path: String) {
+        let Some(explorer) = self.explorer else { return };
+        // What is on its way now: news of an earlier look doesn't count.
+        self.session += 1;
+        self.waiting = true;
+        if self.ask.send(Ask { session: self.session, explorer, shown: None, go: Some(path) }).is_err() {
+            self.close();
         }
     }
 
@@ -137,8 +206,9 @@ impl Preview {
     fn look(&mut self) {
         let Some(explorer) = self.explorer else { return };
         self.waiting = true;
-        let shown = self.window.as_ref().map(|w| w.file().path.clone());
-        if self.ask.send(Ask { session: self.session, explorer, shown }).is_err() {
+        // Going through folders, Explorer's selection is where it started.
+        let shown = self.trail.first().cloned().or_else(|| self.window.as_ref().map(|w| w.file().path.clone()));
+        if self.ask.send(Ask { session: self.session, explorer, shown, go: None }).is_err() {
             self.close();
         }
     }
@@ -146,6 +216,8 @@ impl Preview {
     fn close(&mut self) {
         keys::set_open(false);
         self.window = None;
+        self.trail.clear();
+        self.clicked = None;
         self.explorer = None;
         self.waiting = false;
         self.session += 1;
@@ -168,6 +240,11 @@ impl Preview {
             return;
         }
         self.waiting = false;
+        if !n.went && n.file.is_some() {
+            // Another file selected in Explorer: going through folders ends.
+            self.trail.clear();
+            self.clicked = None;
+        }
         let Some(file) = n.file else {
             // Space with nothing selected.
             if self.window.is_none() {
@@ -176,8 +253,9 @@ impl Preview {
             return;
         };
         let explorer = HWND(self.explorer.unwrap_or_default() as *mut _);
+        let back = !self.trail.is_empty();
         let shown = match &mut self.window {
-            Some(w) => w.show(*file, explorer, dev, &self.text, theme),
+            Some(w) => w.show(*file, back, explorer, dev, &self.text, theme),
             None => PreviewWindow::open(*file, explorer, self.tx.hwnd(), dev, &self.text, theme).map(|w| self.window = Some(w)),
         };
         match shown {
@@ -196,7 +274,7 @@ mod tests {
 
     #[test]
     fn signals_come_back_from_their_numbers() {
-        for s in [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel] {
+        for s in [Signal::Toggle, Signal::Close, Signal::Open, Signal::Wheel, Signal::Click, Signal::Twice] {
             assert_eq!(Signal::from_id(s as usize), Some(s));
         }
         assert_eq!(Signal::from_id(0), None);

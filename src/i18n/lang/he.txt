@@ -1,0 +1,721 @@
+# PixelPerch translations: עברית (Hebrew) (he)
+#
+# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# Keep every {} : a number or a name goes there. You may move it within the sentence,
+# or write {0}, {1}... to put the values in another order.
+# Lines starting with # are comments. Text with no line here shows in English.
+# Don't translate PixelPerch, Windows, or names of other products.
+# Terms follow Windows 11 in Hebrew. The island is "האי", the dock is "תחנת העגינה".
++{} background	+{} ברקע
++{} more	+{} נוספים
+0 min	0 דק'
+1 event	אירוע אחד
+7 days	7 ימים
+A note before events	תזכורת לפני אירועים
+A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
+AI	בינה מלאכותית
+AI apps on this PC, a website, or any program	יישומי בינה מלאכותית במחשב זה, אתר אינטרנט או כל תוכנה
+About this PC	אודות
+Accent colour	צבע הדגשה
+Accessibility	נגישות
+Activation	הפעלה
+Add a reminder, e.g. Meeting 15:30	הוסף תזכורת, לדוגמה פגישה 15:30
+Add a task, e.g. Pay rent friday	הוסף משימה, לדוגמה Pay rent friday
+Add a time, like 6pm or tomorrow	הוסף שעה, כמו 6pm או tomorrow
+Add your own	הוסף משלך
+Airplane mode	מצב טיסה
+All	הכול
+All apps	כל היישומים
+All day	כל היום
+Allow it in Windows Settings › Privacy & security › Notifications	אפשר זאת בהגדרות Windows › פרטיות ואבטחה › הודעות
+Alt+Space	Alt+רווח
+Always	תמיד
+Animation speed	מהירות הנפשה
+Anime	אנימה
+App	יישום
+Appearance	מראה
+Apps listed in the Task Manager tab	היישומים שמוצגים בכרטיסיית מנהל המשימות
+Apps not kept	יישומים שלא נשמרים
+Apps on each screen	יישומים בכל מסך
+Apps show up here once they play something.	יישומים יופיעו כאן כשהם ינגנו משהו.
+Apps, Windows settings and your files, by name	יישומים, הגדרות Windows והקבצים שלך, לפי שם
+Area	אזור
+Assistants	עוזרים
+Auto	אוטומטי
+Auto-hide	הסתרה אוטומטית
+Automatic	אוטומטי
+Background	רקע
+Battery opens	לחיצה על הסוללה פותחת
+Behaviour	התנהגות
+Black	שחור
+Bluetooth	Bluetooth
+Bluetooth and devices	Bluetooth והתקנים
+Bluetooth devices	התקני Bluetooth
+Bluetooth devices disconnecting	ניתוק התקני Bluetooth
+Bluetooth is off	Bluetooth כבוי
+Bottom	למטה
+Brightness	בהירות
+Brightness can't be changed on this screen	לא ניתן לשנות את הבהירות במסך זה
+Built-in screen	מסך מובנה
+Busy	תפוס
+CPU	CPU
+Calendar	לוח שנה
+Calm	רגוע
+Camera	מצלמה
+Can't be read	לא ניתן לקרוא
+Cancel	ביטול
+Caps Lock	Caps Lock
+Cast	העברה
+Change	שנה
+Changing…	משנה…
+Check for updates	בדוק אם יש עדכונים
+Checking the link…	בודק את הקישור…
+Choose files	בחר קבצים
+City	עיר
+Clear	נקה
+Clear all	נקה הכול
+Clear all?	לנקות הכול?
+Clear sky	שמיים בהירים
+Clear unpinned?	לנקות את מה שלא הוצמד?
+Clear?	לנקות?
+Click one to show or hide it in the AI tab	לחץ על אחד כדי להציג או להסתיר אותו בכרטיסיית הבינה המלאכותית
+Click to add	לחץ כדי להוסיף
+Clicking an item also pastes it where you were typing	לחיצה על פריט גם מדביקה אותו במקום שבו הקלדת
+Clipboard	לוח העתקה
+Clipboard history	היסטוריית לוח ההעתקה
+Clipboard history, screenshots and wallpapers	היסטוריית לוח ההעתקה, צילומי מסך ותמונות רקע
+Clipboard settings	הגדרות לוח ההעתקה
+Clock	שעון
+Clock on the dock	שעון בתחנת העגינה
+Clock while music plays	שעון בזמן נגינת מוזיקה
+Close	סגור
+Close after leaving	סגירה אחרי יציאה
+Close all windows	סגור את כל החלונות
+Close window	סגור חלון
+Closed corners	פינות במצב סגור
+Closed height	גובה במצב סגור
+Closed width	רוחב במצב סגור
+Closing…	סוגר…
+Cloudy	מעונן
+Color filters	מסנני צבע
+Colors	צבעים
+Colours of the island	צבעי האי
+Connect	התחבר
+Connected	מחובר
+Connected, secured	מחובר, מאובטח
+Convert	המר
+Convert files	המרת קבצים
+Converted	הומר
+Copied, and kept in the Tools tab	הועתק ונשמר בכרטיסיית הכלים
+Copy	העתק
+Copy screenshots	העתק צילומי מסך
+Copy text, links, pictures or files and they show up here	העתק טקסט, קישורים, תמונות או קבצים והם יופיעו כאן
+Copy the ICS link, then press Paste link.	העתק את קישור ה-ICS ולאחר מכן לחץ על "הדבק קישור".
+Copy the link, then press Paste link.	העתק את הקישור ולאחר מכן לחץ על "הדבק קישור".
+Copy “Secret address in iCal format”, then press Paste link.	העתק את "כתובת סודית בפורמט iCal" ולאחר מכן לחץ על "הדבק קישור".
+Couldn't be opened	לא ניתן היה לפתוח
+Couldn't keep a copy of your own wallpaper, so nothing was changed	לא ניתן היה לשמור עותק של תמונת הרקע שלך, ולכן לא שונה דבר
+Couldn't save the picture	לא ניתן היה לשמור את התמונה
+Couldn't save the picture: {}	לא ניתן היה לשמור את התמונה: {}
+Counts an app's new notifications on its icon	סופר את ההודעות החדשות של יישום על הסמל שלו
+Ctrl+Print Screen	Ctrl+Print Screen
+Ctrl+Shift+S	Ctrl+Shift+S
+Ctrl+Space	Ctrl+רווח
+DISK	דיסק
+Daily	יומי
+Data & about	נתונים ואודות
+Data folder	תיקיית הנתונים
+Data usage	שימוש בנתונים
+Date and time	תאריך ושעה
+Default apps	יישומי ברירת מחדל
+Delete it?	למחוק?
+Delete settings and history too	מחק גם הגדרות והיסטוריה
+Desktop PCs only	למחשבים שולחניים בלבד
+Disconnect	התנתק
+Disconnected	מנותק
+Display	תצוגה
+Down and up beside the icon, every second	הורדה והעלאה ליד הסמל, בכל שנייה
+Drag all	גרור הכול
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	גרור על אזור או לחץ על חלון  ·  Enter מצלם הכול  ·  Esc
+Drive {}	כונן {}
+Drives	כוננים
+Drizzle	טפטוף
+Drop files here	שחרר קבצים כאן
+Drop pictures, videos or documents here	שחרר כאן תמונות, סרטונים או מסמכים
+Duplicate	שכפל
+Dynamic Island and dock	אי דינמי ותחנת עגינה
+Empty pill	גלולה ריקה
+End	סיים
+End task	סיים משימה
+Energy saver	חיסכון באנרגיה
+Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  ·  Ctrl+Enter מציג את התיקייה  ·  Esc סוגר
+Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
+Every screen	כל המסכים
+Extend	הרחב
+Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
+File shelf	מדף קבצים
+Files	קבצים
+Find an app	חפש יישום
+Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	מצא את "Calendar Subscription URL" (או את "Project calendar feed" של פרויקט).
+Fit	מותאם
+Fitted to its apps, or along the whole edge like Windows' taskbar	לפי היישומים, או לאורך כל הקצה כמו ב-Windows
+Floating	צף
+Floating shape only	בצורה צפה בלבד
+Fog	ערפל
+Folder	תיקייה
+Folder with 1 item	תיקייה עם פריט אחד
+Folder with 10,000 items or more	תיקייה עם 10,000 פריטים או יותר
+Folder with {} items	תיקייה עם {} פריטים
+Follow mouse	עקוב אחר העכבר
+Fonts	גופנים
+For the weather in the Widgets tab	למזג האוויר בכרטיסיית הווידג'טים
+Force end	סיים בכוח
+Forest	יער
+Found 1 event in {} ✓	נמצא אירוע אחד ב-{} ✓
+Found {} events in {} ✓	נמצאו {} אירועים ב-{} ✓
+Frequent	תכופים
+From the section you switch "Daily" on for in the Wallpapers tab	מהקטגוריה שבה הפעלת "יומי" בכרטיסיית תמונות הרקע
+Full over maximised windows	מלא מעל חלונות מוגדלים
+Full width	רוחב מלא
+GPU	GPU
+Game Mode	מצב משחק
+Games and videos get the whole screen	משחקים וסרטונים מקבלים את כל המסך
+Gap from edge	מרווח מהקצה
+Gap from top	מרווח מלמעלה
+General	כללי
+Get LibreOffice	הורד את LibreOffice
+Getting today's pictures…	מוריד את התמונות של היום…
+Ghibli	ג'יבלי
+GitHub couldn't be asked	לא ניתן היה לפנות ל-GitHub
+Glass	זכוכית
+Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, ‏Outlook או Todoist, לפי הקישור הסודי שלהם
+Graphite	גרפיט
+Hang from the edge like the notch, or float above it	תלויה מהקצה כמו האי, או צפה מעליו
+Hanging	תלוי
+Hanging joins the top edge like a laptop notch	תלוי מתחבר לקצה העליון כמו מגרעת במסך של מחשב נייד
+Heavy rain	גשם כבד
+Hidden	מוסתר
+Hidden (password). Click to copy it again.	מוסתר (סיסמה). לחץ כדי להעתיק שוב.
+Hidden on screen and encrypted for your Windows account	מוסתרים במסך ומוצפנים עבור חשבון Windows שלך
+Hide in fullscreen	הסתר במסך מלא
+Hide the dock	הסתר את תחנת העגינה
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	מסתיר את שורת המשימות של Windows. לחיצה ימנית על תחנת העגינה מציגה אותה.
+Hold it down and drag	החזק לחוץ וגרור
+How fast the dock moves	באיזו מהירות תחנת העגינה זזה
+How large the app icons are	גודל סמלי היישומים
+How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
+How long volume, caps lock… popups stay	כמה זמן נשארים חלונות כמו עוצמת קול ו-Caps Lock
+How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
+How thick the dock is	עובי תחנת העגינה
+How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
+Icon size	גודל סמלים
+Icon zoom	הגדלת סמלים
+Icons grow under the pointer	סמלים גדלים מתחת למצביע
+Images	תמונות
+In Explorer and on the desktop; arrow keys go on, Space or Esc closes	בסייר הקבצים ובשולחן העבודה; מקשי החצים עוברים הלאה, רווח או Esc סוגרים
+In {} days	בעוד {} ימים
+Install	התקן
+Install and restart	התקן והפעל מחדש
+Install update	התקן עדכון
+Installed apps	יישומים מותקנים
+Installing. Windows asks for your permission for notifications…	מתקין. Windows מבקש את הרשאתך להודעות…
+Installing…	מתקין…
+Into Word it needs Office or LibreOffice	להמרה ל-Word נדרש Office או LibreOffice
+Into another format	לפורמט אחר
+Island	אי
+Island in the music's colour	האי בצבע המוזיקה
+It couldn't be put in that folder: {}	לא ניתן היה להתקין בתיקייה זו: {}
+It couldn't be saved	לא ניתן היה לשמור
+It couldn't be started: {}	לא ניתן היה להפעיל: {}
+It is in the AI tab already.	הוא כבר נמצא בכרטיסיית הבינה המלאכותית.
+It is in {}	הוא נמצא ב-{}
+It starts with Windows, for this account only.	הוא מופעל עם Windows, בחשבון זה בלבד.
+It stays on your PC. Off in Settings, Tabs.	הוא נשאר במחשב שלך. ניתן לכבות בהגדרות, כרטיסיות.
+Items to keep	פריטים לשמירה
+Its level; a click opens the volume, the wheel over it turns it	העוצמה; לחיצה פותחת את עוצמת הקול, גלגלת העכבר מעליו משנה אותה
+Its settings and history are gone too.	גם ההגדרות וההיסטוריה שלו נמחקו.
+Its settings are kept for the next time.	ההגדרות שלו נשמרות לפעם הבאה.
+Keep on the shelf	שמור על המדף
+Keep password copies	שמור העתקות של סיסמאות
+Keep pill	השאר גלולה
+Keep room for the island	שמור מקום לאי
+Keep what you copy	שמור את מה שאתה מעתיק
+Kept in the Tools tab	נשמר בכרטיסיית הכלים
+Keyboard language	שפת המקלדת
+Language	שפה
+Language and region	שפה ואזור
+Last: {}	אחרון: {}
+Last: {} · {}	אחרון: {} · {}
+Left	שמאל
+Length	אורך
+LibreOffice couldn't convert that file	LibreOffice לא הצליח להמיר את הקובץ
+LibreOffice isn't there any more	LibreOffice כבר לא מותקן
+LibreOffice took too long	LibreOffice לקח יותר מדי זמן
+Light	בהיר
+Line on Show desktop	קו ב"הצג את שולחן העבודה"
+Links	קישורים
+Live captions	כתוביות חיות
+Loading controls…	טוען פקדים…
+Location	מיקום
+Lock screen	מסך נעילה
+Look for updates	חפש עדכונים
+Looking for apps on this PC…	מחפש יישומים במחשב זה…
+Looking outside…	בודק מה קורה בחוץ…
+Looking…	מחפש…
+Looking… Windows may ask for your location first	מחפש… ייתכן ש-Windows יבקש קודם את המיקום שלך
+Lower shows more of what is behind the island and the dock	ערך נמוך יותר מראה יותר ממה שמאחורי האי ותחנת העגינה
+Lyrics and colours while something plays	מילים וצבעים בזמן שמשהו מתנגן
+Magnifier	זכוכית מגדלת
+Main screen	המסך הראשי
+Make it…	המר ל…
+Make them… (one PDF for all)	המר ל… (PDF אחד לכולם)
+Maximised and snapped windows stop below it	חלונות מוגדלים ומוצמדים נעצרים מתחתיו
+Measuring…	מודד…
+Memory	זיכרון
+Microphone	מיקרופון
+Microphone in use	המיקרופון בשימוש
+Microphone is muted	המיקרופון מושתק
+Microphone mute	השתקת מיקרופון
+Microphone on the dock	מיקרופון בתחנת העגינה
+Minimal	מינימליסטי
+Mirror Windows notifications in the island	שיקוף הודעות Windows באי
+Mobile hotspot	נקודה חמה לנייד
+Mobile hotspot isn't available on this connection	נקודה חמה לנייד אינה זמינה בחיבור זה
+Mono	מונוכרום
+Mono audio	שמע מונו
+More Bluetooth settings	הגדרות Bluetooth נוספות
+More Wi-Fi settings	הגדרות Wi-Fi נוספות
+More accessibility settings	הגדרות נגישות נוספות
+More apps	יישומים נוספים
+More display settings	הגדרות תצוגה נוספות
+More files	קבצים נוספים
+Mostly clear	בהיר ברובו
+Mouse	עכבר
+Move	העבר
+Multitasking	ריבוי משימות
+Music	מוזיקה
+Muted	מושתק
+Muted apps	יישומים מושתקים
+NET	רשת
+Narrator	קריין
+Nature	טבע
+Nearby sharing	שיתוף בקרבת מקום
+Needs Office or LibreOffice (free)	נדרש Office או LibreOffice (חינמי)
+Needs a password: opening Windows' Wi-Fi list	נדרשת סיסמה: פותח את רשימת ה-Wi-Fi של Windows
+Network and internet	רשת ואינטרנט
+Network on the dock	רשת בתחנת העגינה
+Network speed always shown	מהירות הרשת מוצגת תמיד
+Never	אף פעם
+New note	פתק חדש
+New notifications drop down from the island	הודעות חדשות יורדות מהאי
+New notifications from your apps show up here	הודעות חדשות מהיישומים שלך יופיעו כאן
+New wallpaper every day	תמונת רקע חדשה בכל יום
+Next to the original, which is unchanged	ליד המקור, שנשאר ללא שינוי
+Next: {}	הבא: {}
+Night light	אור לילה
+Night light can't be changed on this Windows build	לא ניתן לשנות את אור הלילה בגרסת Windows זו
+No AI apps found on this PC.	לא נמצאו יישומי בינה מלאכותית במחשב זה.
+No Wi-Fi adapter	אין מתאם Wi-Fi
+No app is playing sound	אף יישום לא משמיע קול
+No app matches	אין יישום מתאים
+No lyrics for this track	אין מילים לשיר הזה
+No matches	אין תוצאות
+No more fit	אין מקום ליותר
+No networks found	לא נמצאו רשתות
+No output device	אין התקן פלט
+No paired devices	אין התקנים מותאמים
+No place by that name	אין מקום בשם הזה
+No screenshot	אין צילום מסך
+No sound device	אין התקן קול
+No wireless displays found	לא נמצאו צגים אלחוטיים
+None. Use the bell-off button on a notification to mute its app.	אין. השתמש בלחצן הפעמון המושתק בהודעה כדי להשתיק את היישום שלה.
+None. Use the button on a clipboard item to skip its app.	אין. השתמש בלחצן שבפריט בלוח ההעתקה כדי לדלג על היישום שלו.
+Normal	רגיל
+Not adjustable on this screen	לא ניתן לכוונן במסך זה
+Not all converted	לא הכול הומר
+Not available	לא זמין
+Not connected	לא מחובר
+Not converted	לא הומר
+Not converted: {}	לא הומר: {}
+Not converted: {} and {} more	לא הומרו: {} ועוד {}
+Not read yet	עדיין לא נקרא
+Not set up	לא הוגדר
+Not supported on this Windows build	לא נתמך בגרסת Windows זו
+Not there now	לא נמצא כרגע
+Notch	מגרעת
+Notes	פתקים
+Nothing came out of that file	לא התקבל דבר מהקובץ
+Nothing copied yet	עדיין לא הועתק דבר
+Nothing counted here yet	עדיין לא נספר כאן דבר
+Nothing on this day	אין דבר ביום זה
+Nothing playing	שום דבר לא מתנגן
+Nothing to do	אין מה לעשות
+Notification access is off	הגישה להודעות כבויה
+Notifications	הודעות
+Notifications aren't set up: {}. You can do it later in the Notifications tab.	ההודעות לא הוגדרו: {}. אפשר לעשות זאת מאוחר יותר בכרטיסיית ההודעות.
+Notifications couldn't be set up: {}	לא ניתן היה להגדיר הודעות: {}
+Notifications in the island	הודעות באי
+Notifications need your permission	ההודעות זקוקות להרשאתך
+Notifications: not set up yet: see the Notifications tab	הודעות: עדיין לא הוגדרו: ראה את כרטיסיית ההודעות
+Notifications: set up	הודעות: הוגדרו
+Ocean	אוקיינוס
+Of the words in the island, the dock and Settings	של המילים באי, בתחנת העגינה ובהגדרות
+Off	כבוי
+Off: nothing is counted. It never leaves your PC.	כבוי: שום דבר לא נספר. המידע לעולם לא יוצא מהמחשב שלך.
+Off: the Windows key still opens Start	כבוי: מקש Windows ממשיך לפתוח את התחל
+Office couldn't be started	לא ניתן היה להפעיל את Office
+Office couldn't convert that file	Office לא הצליח להמיר את הקובץ
+Office took too long	Office לקח יותר מדי זמן
+On	מופעל
+On GitHub, every 10 minutes; they are installed when you say so	ב-GitHub, כל 10 דקות; הם מותקנים רק כשתבקש
+On the closed island, between the cover and the bars	באי הסגור, בין העטיפה לפסים
+On the island, 10 minutes before each one starts	באי, 10 דקות לפני תחילת כל אחד
+On the left, under “Settings for my calendars”, pick a calendar.	בצד שמאל, תחת "Settings for my calendars", בחר לוח שנה.
+One moment	רגע אחד
+Only icons on the buttons	סמלים בלבד על הלחצנים
+Only read: PixelPerch never changes your calendar.	קריאה בלבד: PixelPerch לעולם לא משנה את לוח השנה שלך.
+Only that screen's	רק של אותו מסך
+Opacity	אטימות
+Open	פתח
+Open Google Calendar's settings with the button below.	פתח את ההגדרות של Google Calendar באמצעות הלחצן שלמטה.
+Open Outlook's shared calendar settings with the button below.	פתח את הגדרות לוחות השנה המשותפים של Outlook באמצעות הלחצן שלמטה.
+Open PixelPerch when you sign in	פתח את PixelPerch בעת הכניסה
+Open Todoist's integration settings with the button below.	פתח את הגדרות השילוב של Todoist באמצעות הלחצן שלמטה.
+Open after hovering	פתיחה אחרי ריחוף
+Open config file	פתח את קובץ התצורה
+Open corners	פינות במצב פתוח
+Open data folder	פתח את תיקיית הנתונים
+Open height	גובה במצב פתוח
+Open network	רשת פתוחה
+Open width	רוחב במצב פתוח
+Open {}	פתח את {}
+Opens Windows' search	פותח את החיפוש של Windows
+Opens the Search tab from any app	פותח את כרטיסיית החיפוש מכל יישום
+Or copy a website's link or a program's path, then press Paste link.	או העתק קישור לאתר או נתיב של תוכנה, ולאחר מכן לחץ על "הדבק קישור".
+Over maximised windows	מעל חלונות מוגדלים
+PC screen only	מסך המחשב בלבד
+Paired	מותאם
+Partly cloudy	מעונן חלקית
+Paste link	הדבק קישור
+Paste on click	הדבקה בלחיצה
+Pause notch	השהה את האי
+Paused	מושהה
+Permission wasn't given	ההרשאה לא ניתנה
+Photos	תמונות
+Pick an area or a window, from any app	בחר אזור או חלון, מכל יישום
+Pin to taskbar	הצמד לשורת המשימות
+Pinned	מוצמד
+Pinned items are always kept	פריטים מוצמדים נשמרים תמיד
+PixelPerch Settings	הגדרות PixelPerch
+PixelPerch Setup	התקנת PixelPerch
+PixelPerch is removed	PixelPerch הוסר
+PixelPerch is running	PixelPerch פועל
+PixelPerch is still in use: {}	PixelPerch עדיין בשימוש: {}
+PixelPerch is still running and couldn't be closed: {}	PixelPerch עדיין פועל ולא ניתן היה לסגור אותו: {}
+PixelPerch isn't in that folder any more	PixelPerch כבר לא נמצא בתיקייה זו
+PixelPerch needs Windows 11.	PixelPerch דורש Windows 11.
+PixelPerch's controls on the island, or Windows' quick settings	הפקדים של PixelPerch באי, או ההגדרות המהירות של Windows
+PixelPerch's own dock	תחנת העגינה של PixelPerch
+Player to follow	נגן למעקב
+Pop up when Windows' banners are off	הצג גם כשהבאנרים של Windows כבויים
+Popup time	משך החלון הקופץ
+Popups	חלונות קופצים
+Power and battery	צריכת חשמל וסוללה
+Press Enter to save	הקש Enter כדי לשמור
+Preview files with Space	תצוגה מקדימה של קבצים עם רווח
+Printers and scanners	מדפסות וסורקים
+Privacy and security	פרטיות ואבטחה
+Project	הקרנה
+Project page	דף הפרויקט
+Push the pointer against the edge to bring the dock back	דחוף את המצביע אל הקצה כדי להחזיר את תחנת העגינה
+Quick	מהיר
+Quick Controls	פקדים מהירים
+Quick settings	הגדרות מהירות
+Quick settings button	לחצן ההגדרות המהירות
+Quit	יציאה
+RAM	RAM
+Rain	גשם
+Ready to paste; each one is saved in your Screenshots folder too	מוכן להדבקה; כל אחד נשמר גם בתיקיית צילומי המסך שלך
+Recent	אחרונים
+Recovery	שחזור
+Reminder	תזכורת
+Remote Desktop	שולחן עבודה מרוחק
+Remove	הסר
+Remove PixelPerch	הסר את PixelPerch
+Remove PixelPerch from this PC?	להסיר את PixelPerch ממחשב זה?
+Removing. Windows may ask for your permission…	מסיר. ייתכן ש-Windows יבקש את הרשאתך…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	השאר את המצביע על האי בראש המסך כדי לפתוח אותו. הוא מופעל עם Windows; את זה ואת כל השאר אפשר לשנות בהגדרות שלו.
+Restart	הפעל מחדש
+Right	ימין
+Rose	ורד
+Same as Windows	כמו ב-Windows
+Saved as {}	נשמר בשם {}
+Saved just now	נשמר כרגע
+Saved {} ago	נשמר לפני {}
+Say Yes when Windows asks	לחץ "כן" כש-Windows ישאל
+Screen	מסך
+Screen time	זמן מסך
+Screen {}	מסך {}
+Screens	מסכים
+Screenshot	צילום מסך
+Screenshot key	מקש צילום מסך
+Screenshot taken	צילום המסך בוצע
+Scroll over the dock to turn the volume	גלול מעל תחנת העגינה כדי לשנות את עוצמת הקול
+Search	חיפוש
+Search key	מקש חיפוש
+Search on the dock	חיפוש בתחנת העגינה
+Search the web for “{}”	חפש באינטרנט את "{}"
+Second screen only	מסך שני בלבד
+Secured	מאובטח
+Set up	הגדר
+Setting up	מגדיר
+Settings	הגדרות
+Settings and clipboard history live here	ההגדרות והיסטוריית לוח ההעתקה נשמרות כאן
+Settings error	שגיאה בהגדרות
+Shape	צורה
+Show Windows taskbar	הצג את שורת המשימות של Windows
+Show Windows' taskbar	הצג את שורת המשימות של Windows
+Show desktop	הצג את שולחן העבודה
+Show hidden icons	הצג סמלים מוסתרים
+Show it	הצג
+Show notch	הצג את האי
+Show notifications	הצג הודעות
+Show tray icon	הצג סמל במגש המערכת
+Showers	ממטרים
+Shown when you have more than one; a click switches	מוצגת כשיש יותר משפה אחת; לחיצה מחליפה
+Shows when it's muted or in use; a click opens its settings	מוצג כשהוא מושתק או בשימוש; לחיצה פותחת את ההגדרות שלו
+Shrink to a thin line so it never covers tabs	התכווץ לקו דק כדי לא להסתיר כרטיסיות
+Side	צד
+Sign-in options	אפשרויות כניסה
+Size	גודל
+Snow	שלג
+Solid when closed	אטום במצב סגור
+Some files are still in use: {}	חלק מהקבצים עדיין בשימוש: {}
+Song title on the closed island	שם השיר באי הסגור
+Sound	קול
+Sound on the dock	קול בתחנת העגינה
+Sound output	פלט קול
+Space	חלל
+Space between an island dock and the screen edge	המרווח בין תחנת עגינה צפה לקצה המסך
+Speakers	רמקולים
+Start	התחל
+Start button	לחצן התחל
+Start on the dock	התחל בתחנת העגינה
+Start settings	הגדרות התחל
+Start with Windows	הפעל עם Windows
+Startup apps	יישומי אתחול
+Startup, updates and where the island shows	הפעלה, עדכונים והמקום שבו האי מוצג
+Sticky keys	מקשים דביקים
+Sticky keys aren't available	מקשים דביקים אינם זמינים
+Stopped; the rest wasn't converted	נעצר; השאר לא הומר
+Storage	אחסון
+Sunset	שקיעה
+Support PixelPerch	תמוך ב-PixelPerch
+Synced lyrics	מילים מסונכרנות
+Tabs	כרטיסיות
+Task Manager	מנהל המשימות
+Task Manager order	סדר במנהל המשימות
+Task Manager rows	שורות במנהל המשימות
+Taskbar	שורת המשימות
+Taskbar settings	הגדרות שורת המשימות
+Tasks	משימות
+Temperature	טמפרטורה
+Text	טקסט
+Text size	גודל טקסט
+That PDF can't be read	לא ניתן לקרוא את קובץ ה-PDF
+That calendar is here already.	לוח השנה הזה כבר נמצא כאן.
+That device can only be connected from Windows' Bluetooth settings	ניתן לחבר את ההתקן הזה רק מהגדרות ה-Bluetooth של Windows
+That didn't work	זה לא הצליח
+That file can't be read	לא ניתן לקרוא את הקובץ
+That file has a password	הקובץ מוגן בסיסמה
+That file has no name	לקובץ אין שם
+That folder can't be written to	לא ניתן לכתוב לתיקייה זו
+That isn't a calendar link: copy the link first, then press Paste link.	זה לא קישור ללוח שנה: העתק קודם את הקישור, ולאחר מכן לחץ על "הדבק קישור".
+That kind of file can't be converted	לא ניתן להמיר קובץ מסוג זה
+That link gives a web page, not a calendar: copy the secret (iCal) address.	הקישור מוביל לדף אינטרנט ולא ללוח שנה: העתק את הכתובת הסודית (iCal).
+That picture couldn't be written	לא ניתן היה לשמור את התמונה
+That time is over	הזמן הזה כבר עבר
+The AI tab is full: hide one to add another.	כרטיסיית הבינה המלאכותית מלאה: הסתר אחד כדי להוסיף אחר.
+The Windows logo in your accent colour, or in Windows' blue	הסמל של Windows בצבע ההדגשה שלך, או בכחול של Windows
+The clipboard has no link or program path.	אין בלוח ההעתקה קישור או נתיב של תוכנה.
+The closed island stays a thin line; hover it to see the music	האי הסגור נשאר קו דק; רחף מעליו כדי לראות את המוזיקה
+The dock sits in the middle of this edge	תחנת העגינה ממוקמת באמצע הקצה הזה
+The last ones show here	האחרונים מוצגים כאן
+The link didn't answer: check the internet connection, or copy it again.	הקישור לא הגיב: בדוק את החיבור לאינטרנט, או העתק אותו שוב.
+The notch already shows the time when nothing is playing	האי כבר מציג את השעה כששום דבר לא מתנגן
+The one playing	זה שמתנגן
+The picture service didn't answer	שירות התמונות לא הגיב
+The shelf is full	המדף מלא
+The update couldn't be put in place. Nothing has changed.	לא ניתן היה להתקין את העדכון. לא שונה דבר.
+The update is being fetched again	העדכון מורד שוב
+The weather service didn't answer	שירות מזג האוויר לא הגיב
+The window couldn't be opened.	לא ניתן היה לפתוח את החלון.
+Their copies stay out of the history	ההעתקות שלהם לא נשמרות בהיסטוריה
+Theme	ערכת נושא
+Theme, shape and size of the island	ערכת הנושא, הצורה והגודל של האי
+Themes	ערכות נושא
+Themes without an accent of their own use it, and follow when it changes	ערכות נושא ללא צבע הדגשה משלהן משתמשות בו, ומשתנות כשהוא משתנה
+Then go to another folder or app and drag them out again	לאחר מכן עבור לתיקייה או ליישום אחר וגרור אותם החוצה שוב
+There is no room for the pictures	אין מקום לתמונות
+There is no room to work in	אין מספיק מקום פנוי לעבודה
+There is no update	אין עדכון
+There is no wallpaper of your own to go back to	אין תמונת רקע משלך לחזור אליה
+These never pop up	אלה לעולם לא קופצים
+Thin line	קו דק
+Thin line thickness	עובי הקו הדק
+Thin line while music plays	קו דק בזמן נגינת מוזיקה
+This file can't be made into that format	לא ניתן להמיר את הקובץ לפורמט הזה
+This file can't be read: {}	לא ניתן לקרוא את הקובץ: {}
+This file couldn't be converted	לא ניתן היה להמיר את הקובץ
+This file isn't whole ({} names)	הקובץ אינו שלם ({} שמות)
+This is PixelPerch {}	זוהי גרסה {} של PixelPerch
+This is the newest	זו הגרסה העדכנית ביותר
+This needs Microsoft Office or LibreOffice	לשם כך נדרש Microsoft Office או LibreOffice
+Thunderstorm	סופת רעמים
+Time's up	הזמן נגמר
+Timer	טיימר
+To drag out again anywhere	כדי לגרור החוצה שוב לכל מקום
+To {}  ·  {}%	ל-{}  ·  {}%
+Today	היום
+Today {} to {}	היום {} עד {}
+Today's	של היום
+Todo	מטלות
+Tomorrow	מחר
+Tools	כלים
+Top	למעלה
+Touchpad	משטח מגע
+Town or city	יישוב או עיר
+Tray icons	סמלים במגש המערכת
+Troubleshoot	פתרון בעיות
+Try again	נסה שוב
+Try another word, or another tab	נסה מילה אחרת, או כרטיסייה אחרת
+Turn auto-hide off	בטל הסתרה אוטומטית
+Turn auto-hide on	הפעל הסתרה אוטומטית
+Turn off an app's banners in Windows to see it only here	כבה את הבאנרים של יישום ב-Windows כדי לראות אותו כאן בלבד
+Turn on location for desktop apps to see networks	הפעל מיקום עבור יישומי שולחן עבודה כדי לראות רשתות
+Turn on the color filter shortcut in Settings once	הפעל פעם אחת את קיצור הדרך למסנן הצבע בהגדרות
+Type your town to see it here	הקלד את שם היישוב שלך כדי לראות אותו כאן
+Typing	הקלדה
+Under the record: the apps' icons, without their names	מתחת לתקליט: סמלי היישומים, ללא שמותיהם
+Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	תחת "Publish a calendar", בחר לוח שנה ואת "Can view all details", ולאחר מכן Publish.
+Unknown title	כותרת לא ידועה
+Unpin from taskbar	בטל הצמדה משורת המשימות
+Unread badges	סימוני הודעות שלא נקראו
+Until {}	עד {}
+Untitled window	חלון ללא כותרת
+Up to 8 calendars can be followed.	ניתן לעקוב אחר עד 8 לוחות שנה.
+Update	עדכן
+Update ready	העדכון מוכן
+Updated	עודכן
+Updates	עדכונים
+Updates come from the Microsoft Store	העדכונים מגיעים מ-Microsoft Store
+Use PixelPerch's taskbar	השתמש בשורת המשימות של PixelPerch
+VPN	VPN
+Version {}	גרסה {}
+Violet	סגול
+Voice access	גישה קולית
+Volume	עוצמת קול
+Volume mixer	מערבל עוצמת קול
+Volume per app	עוצמת קול לכל יישום
+Volume with the wheel	עוצמת קול עם הגלגלת
+Volume, Wi-Fi and more in one click	עוצמת קול, Wi-Fi ועוד בלחיצה אחת
+Wait for this one first	המתן קודם לזה
+Wallpaper	תמונת רקע
+Wallpapers	תמונות רקע
+Weather	מזג אוויר
+Website	אתר אינטרנט
+What drops down from the island	מה יורד מהאי
+What the closed island shows	מה האי הסגור מציג
+What you copy, kept for later	מה שאתה מעתיק, שמור לאחר כך
+Whatever you start shows up here	כל מה שתפעיל יופיע כאן
+When a network connects or disconnects	כשרשת מתחברת או מתנתקת
+When nothing is playing	כששום דבר לא מתנגן
+When several apps have music, the island shows this one	כשכמה יישומים מנגנים מוזיקה, האי מציג את זה
+Where PixelPerch goes	לאן PixelPerch יותקן
+Where things are kept, and the version	איפה הדברים נשמרים, והגרסה
+Which assistants the AI tab shows	אילו עוזרים מוצגים בכרטיסיית הבינה המלאכותית
+Which monitor shows the island	באיזה צג האי מוצג
+Which tabs the open island has, and their keys	אילו כרטיסיות יש באי הפתוח, ומקשי הקיצור שלהן
+While something plays	בזמן שמשהו מתנגן
+Wi-Fi	Wi-Fi
+Wi-Fi is off	Wi-Fi כבוי
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi או כבל; לחיצה מציגה את המהירות
+Wider while music plays, with the title and artist beside the cover	רחב יותר בזמן נגינת מוזיקה, עם שם השיר והאמן ליד העטיפה
+Widgets	ווידג'טים
+Windows	Windows
+Windows Security	אבטחת Windows
+Windows Update	Windows Update
+Windows accent colour	צבע ההדגשה של Windows
+Windows asks for your permission once	Windows מבקש את הרשאתך פעם אחת
+Windows asks once; PixelPerch then restarts	Windows שואל פעם אחת; לאחר מכן PixelPerch מופעל מחדש
+Windows behind don't show through; music colours still do	חלונות מאחור לא נראים דרכו; צבעי המוזיקה עדיין כן
+Windows blue	כחול של Windows
+Windows can't read that picture	Windows לא יכול לקרוא את התמונה
+Windows couldn't join {}	Windows לא הצליח להתחבר אל {}
+Windows couldn't list Wi-Fi networks	Windows לא הצליח להציג רשתות Wi-Fi
+Windows couldn't switch the display mode	Windows לא הצליח להחליף את מצב התצוגה
+Windows didn't allow it just now	Windows לא אפשר זאת כרגע
+Windows didn't change the mobile hotspot	Windows לא שינה את הנקודה החמה לנייד
+Windows didn't take the certificate	Windows לא קיבל את האישור
+Windows didn't take the picture	Windows לא קיבל את התמונה
+Windows didn't turn {} on	Windows לא הפעיל את {}
+Windows go under the dock	חלונות נכנסים מתחת לתחנת העגינה
+Windows has no support for this file's format	Windows לא תומך בפורמט של הקובץ
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows לא מצא את התקני ה-Bluetooth שלך. אם גם דף ה-Bluetooth שלו ממשיך לחפש, Windows יכול לאתר את הבעיה.
+Windows kept {} on	Windows השאיר את {} מופעל
+Windows notifications in the island	הודעות Windows באי
+Windows refused the change	Windows דחה את השינוי
+Windows refused the change ({})	Windows דחה את השינוי ({})
+Windows' folder wasn't found	התיקייה של Windows לא נמצאה
+Windows' picture support is missing	התמיכה של Windows בתמונות חסרה
+Windows' search isn't running, so files are left out	החיפוש של Windows לא פועל, ולכן קבצים לא נכללים
+Wired	קווי
+With Auto-hide off: maximised windows fill the screen	כשההסתרה האוטומטית כבויה: חלונות מוגדלים ממלאים את המסך
+With Auto-hide on	כשההסתרה האוטומטית מופעלת
+With more than one screen	עם יותר ממסך אחד
+Without it, right-click the island for Settings and Quit	בלעדיו, לחץ לחיצה ימנית על האי עבור הגדרות ויציאה
+Without it, the strip lights up only under the pointer	בלעדיו, הפס מואר רק מתחת למצביע
+Working on it…	עובד על זה…
+Write something down…	רשום משהו…
+W{}	שבוע {}
+Yesterday	אתמול
+You're all caught up	אין הודעות חדשות
+Your calendars	לוחות השנה שלך
+Your info	המידע שלך
+Your {} minute timer	הטיימר שלך ל-{} דקות
+Yours	שלך
+admin	מנהל
+min	דק'
+not on this PC yet	עדיין לא במחשב זה
+now	עכשיו
+permission wasn't given	ההרשאה לא ניתנה
+there is no app to update	אין יישום לעדכן
+under 1 min	פחות מדקה
+{} PDFs	{} קובצי PDF
+{} a day	{} ביום
+{} bytes	{} בתים
+{} days ago	לפני {} ימים
+{} documents	{} מסמכים
+{} done	{} הושלמו
+{} events	{} אירועים
+{} files saved	{} קבצים נשמרו
+{} free	{} פנויים
+{} h	{} שע'
+{} h {} min	{} שע' {} דק'
+{} is out of range	{} מחוץ לטווח
+{} is ready	{} מוכן
+{} is taken by another app. Pick other keys in Settings, Tabs.	{} תפוס על ידי יישום אחר. בחר מקשים אחרים בהגדרות, כרטיסיות.
+{} min	{} דק'
+{} more, scroll here	עוד {}, גלול כאן
+{} on the shelf	{} על המדף
+{} pictures	{} תמונות
+{} presentations	{} מצגות
+{} sound files	{} קובצי שמע
+{} spreadsheets	{} גיליונות אלקטרוניים
+{} videos	{} סרטונים
+{} — {} windows	{} — {} חלונות
+{}, feels like {}	{}, מרגיש כמו {}
+{}: open the island and click Update	{}: פתח את האי ולחץ על "עדכן"
+{}d	{} ימ'
+{}h	{} שע'
+{}m	{} דק'

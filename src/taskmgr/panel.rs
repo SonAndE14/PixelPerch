@@ -97,11 +97,16 @@ impl History {
     }
 }
 
-/// The first row shown after a wheel turn of `delta` (120 a notch, positive
-/// = up), with `total` rows and room for `visible`.
-pub fn scroll_rows(first: usize, delta: i32, total: usize, visible: usize) -> usize {
-    let last = total.saturating_sub(visible) as i64;
-    (first as i64 - i64::from(delta / 120)).clamp(0, last) as usize
+/// A notch of the wheel: two rows.
+const WHEEL_STEP: f32 = ROW_H * 2.0;
+
+/// The first row to draw and how far into it the list is scrolled, for a
+/// scroll of `scroll` DIP (kept between 0 and the end, which is returned too).
+pub fn rows_from(scroll: f32, total: usize, visible: usize) -> (usize, f32, f32) {
+    let end = (total.saturating_sub(visible)) as f32 * ROW_H;
+    let scroll = scroll.clamp(0.0, end);
+    let first = (scroll / ROW_H) as usize;
+    (first, scroll - first as f32 * ROW_H, scroll)
 }
 
 pub fn rows_that_fit(height: f32, cap: usize) -> usize {
@@ -144,11 +149,9 @@ pub struct TaskPanel {
     icons: HashMap<String, Option<ID2D1Bitmap1>>,
     end: EndState,
     end_procs: Vec<ProcId>,
-    /// The first app row shown, the rows there are and room for: the
-    /// wheel scrolls the list when it is longer than the island.
-    first: usize,
-    total: usize,
-    visible: usize,
+    /// How far the list is scrolled (DIP): the wheel scrolls it when it is
+    /// longer than the island.
+    scroll: f32,
     /// Typed to find an app among all of them, not only the top ones (#22).
     find: Field,
 }
@@ -163,9 +166,7 @@ impl TaskPanel {
             icons: HashMap::new(),
             end: EndState::Idle,
             end_procs: Vec::new(),
-            first: 0,
-            total: 0,
-            visible: 0,
+            scroll: 0.0,
             find: Field::default(),
         }
     }
@@ -228,7 +229,7 @@ impl TaskPanel {
 
     /// The search changed: the sampler looks again.
     fn search(&mut self) {
-        self.first = 0;
+        self.scroll = 0.0;
         if let Some(s) = &self.sampler {
             s.find(&self.find.text);
         }
@@ -428,12 +429,22 @@ impl Panel for TaskPanel {
             p.text(tr("No app matches"), RectF { y: top, h: ROW_H * 2.0, ..area }, &st);
         }
         let n = rows_that_fit(area.y + area.h - top, s.apps.len());
-        (self.total, self.visible) = (s.apps.len(), n);
-        self.first = self.first.min(s.apps.len().saturating_sub(n));
-        for (i, row) in s.apps.iter().skip(self.first).take(n).enumerate() {
-            let r = RectF { x: area.x - 4.0, y: top + i as f32 * ROW_H, w: area.w + 8.0, h: ROW_H };
+        let list = RectF { x: area.x - 4.0, y: top, w: area.w + 8.0, h: n as f32 * ROW_H };
+        let (first, into, scroll) = rows_from(self.scroll, s.apps.len(), n);
+        self.scroll = scroll;
+        crate::ui::scroll::report(list, scroll, s.apps.len() as f32 * ROW_H, false, WHEEL_STEP);
+        // A row that is half scrolled out is drawn and clicked only where it shows.
+        p.push_clip(list);
+        for (i, row) in s.apps.iter().skip(first).take(n + 1).enumerate() {
+            let r = RectF { y: top + i as f32 * ROW_H - into, h: ROW_H, ..list };
+            let before = hits.len();
             self.draw_row(p, r, row, hits);
+            for h in &mut hits[before..] {
+                let (top, bottom) = (h.rect.y.max(list.y), (h.rect.y + h.rect.h).min(list.y + list.h));
+                h.rect = RectF { y: top, h: (bottom - top).max(0.0), ..h.rect };
+            }
         }
+        p.pop_clip();
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
@@ -469,11 +480,17 @@ impl Panel for TaskPanel {
         self.find.has_keyboard()
     }
 
+    fn smooth_wheel(&self) -> bool {
+        true
+    }
+
+    fn set_scroll(&mut self, offset: f32) {
+        self.scroll = offset;
+    }
+
     fn on_wheel(&mut self, delta: i32) -> bool {
-        if self.total <= self.visible {
-            return false;
-        }
-        self.first = scroll_rows(self.first, delta, self.total, self.visible);
+        // `draw` keeps it inside the list.
+        self.scroll = (self.scroll - delta as f32 / 120.0 * WHEEL_STEP).max(0.0);
         true
     }
 
@@ -560,13 +577,14 @@ mod tests {
     }
 
     #[test]
-    fn the_wheel_scrolls_the_list_a_row_a_notch_and_stops_at_the_ends() {
-        assert_eq!(scroll_rows(0, -120, 12, 5), 1);
-        assert_eq!(scroll_rows(0, -240, 12, 5), 2);
-        assert_eq!(scroll_rows(3, 120, 12, 5), 2);
-        assert_eq!(scroll_rows(0, 120, 12, 5), 0);
-        assert_eq!(scroll_rows(7, -120, 12, 5), 7);
-        assert_eq!(scroll_rows(0, -120, 4, 5), 0);
+    fn the_list_scrolls_by_the_pixel_and_stops_at_the_ends() {
+        // 12 rows, room for 5: at most 7 rows of scrolling.
+        assert_eq!(rows_from(0.0, 12, 5), (0, 0.0, 0.0));
+        assert_eq!(rows_from(ROW_H * 2.5, 12, 5), (2, ROW_H * 0.5, ROW_H * 2.5));
+        assert_eq!(rows_from(-30.0, 12, 5), (0, 0.0, 0.0));
+        assert_eq!(rows_from(ROW_H * 99.0, 12, 5), (7, 0.0, ROW_H * 7.0));
+        // A list that fits doesn't move.
+        assert_eq!(rows_from(ROW_H * 3.0, 4, 5), (0, 0.0, 0.0));
     }
 
     #[test]

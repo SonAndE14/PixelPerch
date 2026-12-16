@@ -15,7 +15,7 @@ use windows::Win32::Graphics::Imaging::{
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::Common::ITEMIDLIST;
-use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromIDList, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
+use windows::Win32::UI::Shell::{ExtractIconExW, IShellItem, IShellItemImageFactory, SHCreateItemFromIDList, SHCreateItemFromParsingName, SHDefExtractIconW, SIGDN_NORMALDISPLAY, SIIGBF, SIIGBF_ICONONLY, SIIGBF_THUMBNAILONLY};
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GCLP_HICON, GCLP_HICONSM, GetClassLongPtrW, HICON, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, LoadIconW, LoadImageW, SMTO_ABORTIFHUNG,
     SendMessageTimeoutW, WM_GETICON,
@@ -27,6 +27,9 @@ use crate::render::image::{icon_bitmap, upload_pbgra};
 
 /// How a running window's own icon is named among an app's icon sources.
 const WINDOW_PREFIX: &str = "window:";
+/// An icon inside a file, by index: `iconfile:<index>|<path>` (what a
+/// browser profile's window asks for).
+const FILE_PREFIX: &str = "iconfile:";
 /// How long a window gets to hand over its icon.
 const WINDOW_ASK_MS: u32 = 50;
 /// A window with no icon yet (an app sets it a moment after it opens) is
@@ -39,6 +42,32 @@ const ICON_SIZES: [usize; 3] = [1, 0, 2];
 /// The icon source that is window `hwnd`'s own icon.
 pub fn window_source(hwnd: isize) -> String {
     format!("{WINDOW_PREFIX}{hwnd}")
+}
+
+/// The icon source for icon `index` of `path` (an .exe, .dll or .ico).
+pub fn file_icon_source(path: &str, index: i32) -> String {
+    format!("{FILE_PREFIX}{index}|{path}")
+}
+
+/// The file and index an icon source names, if it names one.
+fn file_of(source: &str) -> Option<(i32, &str)> {
+    let (index, path) = source.strip_prefix(FILE_PREFIX)?.split_once('|')?;
+    Some((index.parse().ok()?, path))
+}
+
+/// Icon `index` of `path`, `px` square.
+fn file_icon(dev: &RenderDevice, path: &str, index: i32, px: i32) -> Result<ID2D1Bitmap1> {
+    let mut icon = HICON::default();
+    let side = px.max(1) as u32;
+    unsafe { SHDefExtractIconW(&HSTRING::from(path), index, 0, Some(&mut icon), None, side) }.ok()?;
+    if icon.is_invalid() {
+        return Err(windows::core::Error::from_hresult(E_FAIL));
+    }
+    let bmp = icon_bitmap(dev, icon, side);
+    unsafe {
+        let _ = DestroyIcon(icon);
+    }
+    bmp
 }
 
 /// The icon source for icon `icon` that window `hwnd` set for itself: it
@@ -439,6 +468,13 @@ mod tests {
     }
 
     #[test]
+    fn a_file_source_names_its_file_and_index() {
+        assert_eq!(file_of(&file_icon_source(r"C:\Windows\explorer.exe", -3)), Some((-3, r"C:\Windows\explorer.exe")));
+        assert_eq!(file_of(r"C:\x.exe"), None);
+        assert_eq!(file_of("iconfile:x|a"), None);
+    }
+
+    #[test]
     fn a_window_source_names_its_window() {
         assert_eq!(window_of(&window_source(0x1234)), Some(0x1234));
         // A custom icon's source also says which icon, so a new one is drawn.
@@ -607,7 +643,10 @@ impl IconCache {
                 no_window_icon = icon.is_none();
                 icon
             }
-            None => shell_icon(dev, s, px).ok(),
+            None => match file_of(s) {
+                Some((index, path)) => file_icon(dev, path, index, px).ok(),
+                None => shell_icon(dev, s, px).ok(),
+            },
         });
         if no_window_icon {
             let tries = self.waiting.get(&k).map_or(0, |&(_, t)| t + 1);
@@ -631,7 +670,7 @@ impl IconCache {
         // Only the shell's icons come in sizes of their own; a window's
         // icon, the other kinds, are what `get` gives.
         let first = sources.iter().find(|s| !s.is_empty())?;
-        if window_of(first).is_some() {
+        if window_of(first).is_some() || file_of(first).is_some() {
             return self.get(dev, key, sources, large);
         }
         match zoom_pixels(first, small, large).and_then(|(w, h, px)| upload_pbgra(dev, w, h, &px)) {

@@ -142,6 +142,10 @@ Every file starts with a `//!` comment saying what it is for. Read that first.
   Messages that come then are queued (`Deferred`). Keep to that pattern, or it
   panics, and a panic ends the app (`panic = "abort"`).
 - **Pins** are imported from Windows once, then kept in the config.
+- **Grouping** (`matches_pin`): when a pin and a window both name an app id, the
+  id alone decides, as on Windows; else the program does. A browser's profiles
+  each name their own, so each gets a button, with the icon, name and command
+  its window gives Windows (`relaunch.rs`).
 - `[taskbar] preview = true` draws the dock over Windows' taskbar without
   hiding it. Use that to look at changes.
 - **Icons on hover**: some apps ship another drawing for large sizes

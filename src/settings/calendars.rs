@@ -133,7 +133,7 @@ mod tests {
     #[test]
     #[ignore = "pictures to look at"]
     fn look_calendars() {
-        let ev = |start: i64| crate::calendar::ics::Event { title: String::new(), start, end: start, all_day: false };
+        let ev = |start: i64| crate::calendar::ics::Event { title: "".into(), start, end: start, all_day: false };
         feeds::pretend(&["Work", "Todoist"], vec![(0, ev(0)), (0, ev(1)), (1, ev(2))]);
         crate::ui::painter::shot::take("settings-calendars", 640, height(2) as u32, |p| {
             let mut hits = Vec::new();

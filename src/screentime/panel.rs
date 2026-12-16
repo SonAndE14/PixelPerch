@@ -176,7 +176,7 @@ impl TimePanel {
         let shown = apps.len().min(MOST);
         let any_behind = apps.iter().any(|a| a.behind >= MINUTE);
         self.scroll = self.scroll.min(shown as f32 * ROW_H - r.h).max(0.0);
-        crate::ui::scroll::report(r, self.scroll, shown as f32 * ROW_H, false);
+        crate::ui::scroll::report(r, self.scroll, shown as f32 * ROW_H, false, ROW_H);
         p.push_clip(r);
         for (i, Used { name, front, behind }) in apps.iter().take(shown).enumerate() {
             let row = RectF { y: r.y + i as f32 * ROW_H - self.scroll, h: ROW_H, ..r };

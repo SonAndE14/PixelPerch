@@ -5,7 +5,11 @@ use std::io::Read;
 use std::os::windows::fs::MetadataExt;
 use std::path::Path;
 
-use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN};
+use windows::Win32::Storage::FileSystem::{
+    FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_OFFLINE, FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN, FILE_ATTRIBUTE_SYSTEM,
+};
+use windows::Win32::UI::Shell::StrCmpLogicalW;
+use windows::core::HSTRING;
 
 use crate::calendar::dates::Day;
 use crate::log;
@@ -20,6 +24,9 @@ const THUMB_PX: i32 = 1024;
 const ICON_PX: i32 = 256;
 /// The start of a text is enough for a look.
 const TEXT_BYTES: u64 = 256 * 1024;
+/// A folder's items counted, and listed, at most.
+const FOLDER_COUNT: usize = 10_000;
+const FOLDER_ROWS: usize = 1_000;
 
 pub struct Pixels {
     pub size: (u32, u32),
@@ -43,6 +50,15 @@ pub enum Body {
     /// Shown by Windows' preview handler for its kind; its thumbnail or
     /// icon until the handler has drawn.
     Handler(windows::core::GUID, Option<Pixels>),
+    /// What a folder holds, its folders first, as Explorer lists them.
+    Folder(Vec<Item>),
+}
+
+/// One thing in a folder.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Item {
+    pub name: String,
+    pub folder: bool,
 }
 
 #[derive(Debug)]
@@ -144,13 +160,44 @@ fn changed(m: &Metadata) -> Option<String> {
     Day::of_file_time(m.last_write_time()).map(|d| d.text("d MMM yyyy"))
 }
 
-fn folder_fact(path: &str) -> String {
-    match std::fs::read_dir(path).map(|d| d.take(10_000).count()) {
-        Ok(1) => tr("Folder with 1 item").into(),
-        Ok(10_000) => tr("Folder with 10,000 items or more").into(),
-        Ok(n) => trf("Folder with {} items", &[&n]),
-        Err(_) => tr("Folder").into(),
+fn folder_fact(count: Option<usize>) -> String {
+    match count {
+        Some(1) => tr("Folder with 1 item").into(),
+        Some(FOLDER_COUNT) => tr("Folder with 10,000 items or more").into(),
+        Some(n) => trf("Folder with {} items", &[&n]),
+        None => tr("Folder").into(),
     }
+}
+
+/// Hidden from Explorer unless asked for: not listed, not counted.
+fn hidden(attributes: u32) -> bool {
+    attributes & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM).0 != 0
+}
+
+/// Folders first, then names in Explorer's order ("2" before "10").
+fn sort_items(items: &mut [Item]) {
+    items.sort_by(|a, b| {
+        let named = || unsafe { StrCmpLogicalW(&HSTRING::from(&a.name), &HSTRING::from(&b.name)) }.cmp(&0);
+        b.folder.cmp(&a.folder).then_with(named)
+    });
+}
+
+/// What `path` holds (the first of it), and how many things that is.
+fn folder_items(path: &str) -> Option<(Vec<Item>, usize)> {
+    let mut items: Vec<Item> = std::fs::read_dir(path)
+        .ok()?
+        .flatten()
+        .filter_map(|e| {
+            // Read with the folder's listing: nothing is opened or downloaded.
+            let m = e.metadata().ok()?;
+            (!hidden(m.file_attributes())).then(|| Item { name: e.file_name().to_string_lossy().into_owned(), folder: m.is_dir() })
+        })
+        .take(FOLDER_COUNT)
+        .collect();
+    let count = items.len();
+    sort_items(&mut items);
+    items.truncate(FOLDER_ROWS);
+    Some((items, count))
 }
 
 /// Reads what there is to show of `path`.
@@ -161,8 +208,12 @@ pub fn load(path: &str) -> Loaded {
     };
     let mut facts = Vec::new();
     let body = if m.is_dir() {
-        facts.push(folder_fact(path));
-        other_body(path)
+        let read = folder_items(path);
+        facts.push(folder_fact(read.as_ref().map(|r| r.1)));
+        match read {
+            Some((items, _)) if !items.is_empty() => Body::Folder(items),
+            _ => other_body(path),
+        }
     } else if elsewhere(m.file_attributes()) {
         facts.push(size_text(m.len()));
         facts.push(tr("not on this PC yet").into());
@@ -215,6 +266,16 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_lists_its_folders_first_in_explorers_order() {
+        let item = |n: &str, folder: bool| Item { name: n.into(), folder };
+        let mut v = vec![item("b 10.txt", false), item("Zeta", true), item("b 2.txt", false), item("alpha", true), item("A.txt", false)];
+        sort_items(&mut v);
+        let names: Vec<&str> = v.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!(names, ["alpha", "Zeta", "A.txt", "b 2.txt", "b 10.txt"]);
+        assert!(hidden(FILE_ATTRIBUTE_HIDDEN.0 | 0x20) && hidden(FILE_ATTRIBUTE_SYSTEM.0) && !hidden(0x20));
+    }
+
+    #[test]
     fn files_only_in_the_cloud_are_not_read() {
         assert!(elsewhere(FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS.0 | 0x20));
         assert!(!elsewhere(0x20));
@@ -233,7 +294,9 @@ mod tests {
         assert_eq!(l.name, "note.txt");
         assert!(l.facts.starts_with("7 bytes  ·  "), "{}", l.facts);
         assert!(matches!(&l.body, Body::Text(t) if t == "one\ntwo"));
-        assert!(load(&dir.to_string_lossy()).facts.starts_with("Folder with 1 item"));
+        let folder = load(&dir.to_string_lossy());
+        assert!(folder.facts.starts_with("Folder with 1 item"));
+        assert!(matches!(&folder.body, Body::Folder(items) if items == &[Item { name: "note.txt".into(), folder: false }]));
         let _ = std::fs::remove_file(&file);
         let _ = std::fs::remove_dir(&dir);
     }

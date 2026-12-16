@@ -33,6 +33,7 @@ pub mod peek;
 mod peekbar;
 mod quick;
 pub mod pins;
+mod relaunch;
 pub mod tasks;
 mod tip;
 pub mod tray;

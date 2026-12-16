@@ -415,7 +415,7 @@ impl Panel for WallPanel {
         }
         let cards = cards(&shelf.pictures);
         shelf.scroll = shelf.scroll.clamp(0.0, max_scroll(cards.len(), strip));
-        crate::ui::scroll::report(strip, shelf.scroll, strip.w + max_scroll(cards.len(), strip), true);
+        crate::ui::scroll::report(strip, shelf.scroll, strip.w + max_scroll(cards.len(), strip), true, WHEEL_STEP);
         let scroll = shelf.scroll;
         p.push_clip(strip);
         for (i, pick) in cards.iter().enumerate() {

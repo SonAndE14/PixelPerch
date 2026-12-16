@@ -25,6 +25,10 @@ pub struct ScrollInfo {
     pub content: f32,
     /// Scrolls sideways (a strip of cards), not up and down.
     pub horizontal: bool,
+    /// How far a notch of the wheel goes.
+    pub step: f32,
+    /// Shows a bar. Pages that have dots of their own don't.
+    pub bar: bool,
 }
 
 thread_local! {
@@ -32,8 +36,14 @@ thread_local! {
 }
 
 /// A tab says how it is scrolled (called while drawing).
-pub fn report(view: RectF, offset: f32, content: f32, horizontal: bool) {
-    LAST.with(|c| c.set(Some(ScrollInfo { view, offset, content, horizontal })));
+pub fn report(view: RectF, offset: f32, content: f32, horizontal: bool, step: f32) {
+    LAST.with(|c| c.set(Some(ScrollInfo { view, offset, content, horizontal, step, bar: true })));
+}
+
+/// As `report`, for pages one under the other (a notch is a page): the wheel
+/// glides between them, but there is no bar.
+pub fn report_paged(view: RectF, offset: f32, content: f32, page: f32) {
+    LAST.with(|c| c.set(Some(ScrollInfo { view, offset, content, horizontal: false, step: page, bar: false })));
 }
 
 /// What the last drawing reported; forgets it, so a tab that does not scroll
@@ -68,7 +78,7 @@ impl ScrollInfo {
 
     /// The thumb, or none when everything fits.
     pub fn thumb(&self) -> Option<RectF> {
-        if self.max() <= 0.5 {
+        if !self.bar || self.max() <= 0.5 {
             return None;
         }
         let (at, len) = self.thumb_span();
@@ -113,7 +123,7 @@ mod tests {
     use super::*;
 
     fn info(offset: f32) -> ScrollInfo {
-        ScrollInfo { view: RectF { x: 10.0, y: 50.0, w: 300.0, h: 100.0 }, offset, content: 400.0, horizontal: false }
+        ScrollInfo { view: RectF { x: 10.0, y: 50.0, w: 300.0, h: 100.0 }, offset, content: 400.0, horizontal: false, step: 48.0, bar: true }
     }
 
     #[test]
@@ -154,8 +164,15 @@ mod tests {
     }
 
     #[test]
+    fn pages_have_no_bar_but_still_scroll() {
+        report_paged(RectF { x: 0.0, y: 0.0, w: 100.0, h: 80.0 }, 0.0, 160.0, 80.0);
+        let i = take().unwrap();
+        assert!(i.thumb().is_none() && i.max() == 80.0 && i.step == 80.0);
+    }
+
+    #[test]
     fn a_report_is_taken_once() {
-        report(RectF::default(), 1.0, 2.0, false);
+        report(RectF::default(), 1.0, 2.0, false, 48.0);
         assert!(take().is_some());
         assert!(take().is_none());
     }

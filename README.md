@@ -105,9 +105,9 @@ settings stay in a `data` folder beside it, and updates replace it where it is.
 ## The island
 
 Point at the pill to open it. Right-click PixelPerch's icon near the clock for
-Settings. Every tab can be switched on or off there. PixelPerch speaks 11
+Settings. Every tab can be switched on or off there. PixelPerch speaks 13
 languages: English, Deutsch, Español, Français, हिन्दी, 日本語, 한국어, Português
-(Brasil), Русский, Türkçe, Tiếng Việt and 简体中文. It follows Windows, or pick one
+(Brasil), Русский, Türkçe, Tiếng Việt, 简体中文 and עברית. It follows Windows, or pick one
 in **Settings, General**.
 
 | | |
@@ -247,7 +247,8 @@ ever stops unexpectedly, Windows' taskbar comes back by itself.
 Select a file in Explorer or on the desktop and press **Space**. The arrow keys
 go on to the next file; Space or Esc closes it. Pictures and text always work;
 other files, such as PDF and Office ones, work when Windows has a preview for
-them.
+them. A folder lists what it holds: click an item to look at it, double-click to
+open it.
 
 ## Updates
 

@@ -179,7 +179,7 @@ fn wake() {
 
 fn run(tx: &EventSender, woken: &Receiver<()>) {
     let mut fetched: Option<Instant> = None;
-    let mut noted: HashSet<(i64, String)> = HashSet::new();
+    let mut noted: HashSet<(i64, std::sync::Arc<str>)> = HashSet::new();
     loop {
         if fetched.is_none_or(|t| t.elapsed() >= EVERY) {
             fetch_all();
@@ -190,7 +190,7 @@ fn run(tx: &EventSender, woken: &Receiver<()>) {
             let events: Vec<Event> = state().events.iter().map(|(_, e)| e.clone()).collect();
             for e in due(&events, remind::now(), &noted) {
                 noted.insert((e.start, e.title.clone()));
-                tx.send(AppEvent::EventSoon { what: e.title.clone(), at: e.start });
+                tx.send(AppEvent::EventSoon { what: e.title.chars().take(200).collect(), at: e.start });
             }
         }
         match woken.recv_timeout(LOOK) {
@@ -203,7 +203,7 @@ fn run(tx: &EventSender, woken: &Receiver<()>) {
 
 /// Events that start within the next `NOTE_BEFORE` minutes and were not
 /// noted yet (all-day ones never are).
-fn due<'a>(events: &'a [Event], now: i64, noted: &HashSet<(i64, String)>) -> Vec<&'a Event> {
+fn due<'a>(events: &'a [Event], now: i64, noted: &HashSet<(i64, std::sync::Arc<str>)>) -> Vec<&'a Event> {
     events.iter().filter(|e| !e.all_day && e.start > now && e.start - now <= NOTE_BEFORE && !noted.contains(&(e.start, e.title.clone()))).collect()
 }
 
@@ -439,7 +439,7 @@ mod tests {
     }
 
     fn ev(start: i64, all_day: bool) -> Event {
-        Event { title: format!("e{start}"), start, end: start + 30, all_day }
+        Event { title: format!("e{start}").into(), start, end: start + 30, all_day }
     }
 
     #[test]
@@ -448,7 +448,7 @@ mod tests {
         let mut noted = HashSet::new();
         let first: Vec<i64> = due(&events, 1000, &noted).iter().map(|e| e.start).collect();
         assert_eq!(first, [1005], "not one already begun, too far off or all day");
-        noted.insert((1005, "e1005".to_string()));
+        noted.insert((1005, "e1005".into()));
         assert!(due(&events, 1000, &noted).is_empty(), "noted once");
         let later: Vec<i64> = due(&events, 1001, &noted).iter().map(|e| e.start).collect();
         assert_eq!(later, [1011], "now 10 minutes away");

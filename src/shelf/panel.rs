@@ -264,7 +264,7 @@ impl ShelfPanel {
         let w = (r.w + GAP) / across as f32 - GAP;
         let rows = self.items.len().div_ceil(across) as f32;
         self.scroll = self.scroll.min(rows * (TILE_H + GAP) - GAP - r.h).max(0.0);
-        crate::ui::scroll::report(r, self.scroll, rows * (TILE_H + GAP) - GAP, false);
+        crate::ui::scroll::report(r, self.scroll, rows * (TILE_H + GAP) - GAP, false, TILE_H + GAP);
         p.push_clip(r);
         let mut mine = Vec::new();
         for (n, i) in self.items.iter().enumerate() {

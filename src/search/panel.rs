@@ -81,8 +81,11 @@ pub struct SearchPanel {
     web_meant: bool,
     /// The selected result couldn't be opened.
     failed: bool,
-    /// The first row on view.
-    top: usize,
+    /// How far the list is scrolled (DIP), the room it has, and the row that
+    /// was selected when it was last drawn.
+    scroll: f32,
+    room: f32,
+    seen: usize,
     rows: usize,
     icons: HashMap<String, ID2D1Bitmap1>,
     icons_asked: HashSet<String>,
@@ -101,10 +104,27 @@ fn recent_fit(room: f32) -> (usize, f32) {
     (rows, room.max(RECENT_ROW) / rows as f32)
 }
 
-/// The first row on view so that `selected` shows among `rows`.
-fn scrolled(top: usize, selected: usize, rows: usize, count: usize) -> usize {
-    let top = top.min(selected).max((selected + 1).saturating_sub(rows));
-    top.min(count.saturating_sub(rows))
+/// A notch of the wheel: two rows.
+const WHEEL_STEP: f32 = ROW_H * 2.0;
+
+/// The scroll (DIP) that shows row `selected` whole among `room`, moving the
+/// list no further than it must.
+fn scroll_to_show(scroll: f32, selected: usize, room: f32) -> f32 {
+    let (top, bottom) = (selected as f32 * ROW_H, (selected + 1) as f32 * ROW_H);
+    if top < scroll {
+        top
+    } else if bottom > scroll + room {
+        bottom - room
+    } else {
+        scroll
+    }
+}
+
+/// The rows that show whole at `scroll`, as first and last.
+fn whole_rows(scroll: f32, room: f32) -> (usize, usize) {
+    let first = (scroll / ROW_H - 0.001).ceil().max(0.0) as usize;
+    let end = ((scroll + room) / ROW_H + 0.001).floor() as usize;
+    (first, end.saturating_sub(1).max(first))
 }
 
 /// Where an arrow or page key moves the selection.
@@ -199,7 +219,8 @@ impl SearchPanel {
         let was = self.found.get(self.selected).filter(|_| self.selected > 0).cloned();
         self.found = if self.shows_recent() { self.recent.list().to_vec() } else { rank(&self.apps, &self.files, &self.field.text) };
         self.selected = was.and_then(|w| self.found.iter().position(|f| *f == w)).unwrap_or(0);
-        self.top = scrolled(0, self.selected, self.rows.max(1), self.found.len());
+        // Draw brings the selected one into view.
+        self.seen = usize::MAX;
         self.want_icons();
     }
 
@@ -362,7 +383,8 @@ impl Panel for SearchPanel {
         self.files.clear();
         self.found.clear();
         self.selected = 0;
-        self.top = 0;
+        self.scroll = 0.0;
+        self.seen = 0;
         // Answers still on their way are for a search that is over.
         self.asked += 1;
     }
@@ -381,14 +403,32 @@ impl Panel for SearchPanel {
             return;
         }
         self.rows = ((list.h / ROW_H).floor() as usize).max(1);
-        self.top = scrolled(self.top, self.selected, self.rows, self.found.len());
         if self.found.is_empty() {
             self.draw_hint(p, list);
             return;
         }
-        for (k, i) in (self.top..self.found.len()).take(self.rows).enumerate() {
-            self.draw_row(p, RectF { y: list.y + k as f32 * ROW_H, h: ROW_H, ..list }, i, hits);
+        let content = self.found.len() as f32 * ROW_H;
+        self.room = list.h;
+        if self.seen != self.selected {
+            self.scroll = scroll_to_show(self.scroll, self.selected, list.h);
+            self.seen = self.selected;
         }
+        self.scroll = self.scroll.clamp(0.0, (content - list.h).max(0.0));
+        crate::ui::scroll::report(list, self.scroll, content, false, WHEEL_STEP);
+        let first = (self.scroll / ROW_H) as usize;
+        let into = self.scroll - first as f32 * ROW_H;
+        // A row half scrolled out is drawn and clicked only where it shows.
+        p.push_clip(list);
+        for (k, i) in (first..self.found.len()).take(self.rows + 2).enumerate() {
+            let at = RectF { y: list.y + k as f32 * ROW_H - into, h: ROW_H, ..list };
+            let before = hits.len();
+            self.draw_row(p, at, i, hits);
+            for h in &mut hits[before..] {
+                let (top, bottom) = (h.rect.y.max(list.y), (h.rect.y + h.rect.h).min(list.y + list.h));
+                h.rect = RectF { y: top, h: (bottom - top).max(0.0), ..h.rect };
+            }
+        }
+        p.pop_clip();
     }
 
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
@@ -438,8 +478,27 @@ impl Panel for SearchPanel {
         true
     }
 
+    fn smooth_wheel(&self) -> bool {
+        true
+    }
+
+    /// The list glides, and the selection stays among the rows on view.
+    fn set_scroll(&mut self, offset: f32) {
+        self.scroll = offset;
+        if self.found.is_empty() {
+            return;
+        }
+        let (first, last) = whole_rows(offset, self.room);
+        let to = self.selected.clamp(first, last.min(self.found.len() - 1));
+        if to != self.selected {
+            self.selected = to;
+            (self.web_meant, self.failed) = (true, false);
+        }
+        self.seen = self.selected;
+    }
+
     fn on_wheel(&mut self, delta: i32) -> bool {
-        // The wheel moves the selection, a row a notch.
+        // Without animations the wheel moves the selection, a row a notch.
         let key = if delta > 0 { VK_UP } else { VK_DOWN };
         let to = moved(self.selected, key, self.rows, self.found.len());
         let changed = to.is_some_and(|t| t != self.selected);
@@ -497,11 +556,14 @@ mod tests {
 
     #[test]
     fn the_selected_row_is_always_on_view() {
-        assert_eq!(scrolled(0, 0, 5, 12), 0);
-        assert_eq!(scrolled(0, 5, 5, 12), 1);
-        assert_eq!(scrolled(4, 2, 5, 12), 2);
-        // A shorter list never leaves empty rows below it.
-        assert_eq!(scrolled(7, 2, 5, 3), 0);
+        // Rows are 30 high and the list shows 90 (three rows).
+        assert_eq!(scroll_to_show(0.0, 0, 90.0), 0.0);
+        assert_eq!(scroll_to_show(0.0, 2, 90.0), 0.0);
+        assert_eq!(scroll_to_show(0.0, 5, 90.0), 90.0);
+        assert_eq!(scroll_to_show(120.0, 1, 90.0), 30.0);
+        assert_eq!(scroll_to_show(30.0, 2, 90.0), 30.0);
+        assert_eq!(whole_rows(0.0, 90.0), (0, 2));
+        assert_eq!(whole_rows(45.0, 90.0), (2, 3));
     }
 
     #[test]

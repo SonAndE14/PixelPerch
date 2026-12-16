@@ -1146,7 +1146,7 @@ fn prop_string(v: &PROPVARIANT) -> String {
     v.to_string()
 }
 
-fn resolve_indirect_string(s: &str) -> String {
+pub(super) fn resolve_indirect_string(s: &str) -> String {
     let trimmed = s.trim();
     if !trimmed.starts_with('@') {
         return trimmed.to_string();
@@ -1162,7 +1162,7 @@ fn resolve_indirect_string(s: &str) -> String {
     trimmed.to_string()
 }
 
-fn expand_env(s: &str) -> String {
+pub(super) fn expand_env(s: &str) -> String {
     if !s.contains('%') {
         return s.to_string();
     }

@@ -19,7 +19,7 @@ use windows::Win32::Graphics::Direct2D::{
 use windows::Win32::Graphics::Direct2D::Common::{D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_CLOSED, D2D1_FIGURE_END_OPEN, D2D1_GRADIENT_STOP};
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_MEASURING_MODE_NATURAL,
-    DWRITE_PARAGRAPH_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
+    DWRITE_PARAGRAPH_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, DWRITE_READING_DIRECTION_RIGHT_TO_LEFT, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_TEXT_ALIGNMENT_LEADING,
     DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_TRIMMING, DWRITE_TRIMMING_GRANULARITY_CHARACTER, DWRITE_WORD_WRAPPING_NO_WRAP,
     DWRITE_WORD_WRAPPING_WRAP, IDWriteFactory, IDWriteTextFormat, IDWriteTextLayout,
 };
@@ -72,7 +72,7 @@ enum Family {
 /// language): the language's locale picks the glyphs DirectWrite falls back to.
 #[derive(Default)]
 pub struct TextCache {
-    formats: RefCell<HashMap<(u32, u16, Family, Align, bool, Lang), IDWriteTextFormat>>,
+    formats: RefCell<HashMap<(u32, u16, Family, Align, bool, Lang, bool), IDWriteTextFormat>>,
 }
 
 fn d2d_color(c: Rgba) -> D2D1_COLOR_F {
@@ -155,9 +155,11 @@ impl Painter<'_> {
         unsafe { self.brush.SetColor(&d2d_color(c)) }
     }
 
-    fn format(&self, size: f32, weight: u16, fam: Family, align: Align, single: bool) -> Option<IDWriteTextFormat> {
+    /// `rtl` lays the text out right to left (Hebrew); `align` still means
+    /// the same side of `r`, so layouts made for English stay as they are.
+    fn format(&self, size: f32, weight: u16, fam: Family, align: Align, single: bool, rtl: bool) -> Option<IDWriteTextFormat> {
         let lang = crate::i18n::current();
-        let key = ((size * 10.0) as u32, weight, fam, align, single, lang);
+        let key = ((size * 10.0) as u32, weight, fam, align, single, lang, rtl);
         if let Some(f) = self.cache.formats.borrow().get(&key) {
             return Some(f.clone());
         }
@@ -179,10 +181,14 @@ impl Painter<'_> {
                     &HSTRING::from(lang.locale()),
                 )
                 .ok()?;
-            let _ = f.SetTextAlignment(match align {
-                Align::Left => DWRITE_TEXT_ALIGNMENT_LEADING,
-                Align::Center => DWRITE_TEXT_ALIGNMENT_CENTER,
-                Align::Right => DWRITE_TEXT_ALIGNMENT_TRAILING,
+            // Leading is the right side when the text runs right to left.
+            if rtl {
+                let _ = f.SetReadingDirection(DWRITE_READING_DIRECTION_RIGHT_TO_LEFT);
+            }
+            let _ = f.SetTextAlignment(match (align, rtl) {
+                (Align::Left, false) | (Align::Right, true) => DWRITE_TEXT_ALIGNMENT_LEADING,
+                (Align::Center, _) => DWRITE_TEXT_ALIGNMENT_CENTER,
+                (Align::Right, false) | (Align::Left, true) => DWRITE_TEXT_ALIGNMENT_TRAILING,
             });
             let _ = f.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
             if single {
@@ -249,7 +255,7 @@ impl Painter<'_> {
             return 0.0;
         }
         let fam = if st.mono { Family::Mono } else { Family::Text };
-        let Some(f) = self.format(st.size, st.weight, fam, Align::Left, true) else { return 0.0 };
+        let Some(f) = self.format(st.size, st.weight, fam, Align::Left, true, false) else { return 0.0 };
         let wide: Vec<u16> = s.encode_utf16().collect();
         unsafe {
             let Ok(layout) = self.dwrite.CreateTextLayout(&wide, &f, f32::MAX, st.size * 2.0) else { return 0.0 };
@@ -263,7 +269,7 @@ impl Painter<'_> {
 
     /// Text of several lines, `w` wide, from the top down.
     pub fn lines(&self, s: &str, w: f32, st: &TextStyle) -> Option<IDWriteTextLayout> {
-        let f = self.format(st.size, st.weight, Family::Text, Align::Left, false)?;
+        let f = self.format(st.size, st.weight, Family::Text, Align::Left, false, right_to_left(s))?;
         let wide: Vec<u16> = s.encode_utf16().collect();
         unsafe {
             let layout = self.dwrite.CreateTextLayout(&wide, &f, w, 0.0).ok()?;
@@ -285,7 +291,8 @@ impl Painter<'_> {
 
     #[allow(clippy::too_many_arguments)]
     fn draw_string(&mut self, s: &str, r: RectF, size: f32, weight: u16, fam: Family, align: Align, single: bool, c: Rgba) {
-        let Some(f) = self.format(size, weight, fam, align, single) else { return };
+        let rtl = fam == Family::Text && right_to_left(s);
+        let Some(f) = self.format(size, weight, fam, align, single, rtl) else { return };
         self.set(c);
         let wide = HSTRING::from(s);
         unsafe {
@@ -498,6 +505,18 @@ impl Painter<'_> {
     }
 }
 
+/// Whether `s` reads right to left: its first letter is Hebrew or Arabic, as
+/// HTML's `dir="auto"` decides, so a song title in English stays left to
+/// right. In Hebrew any Hebrew word does it, as in "182 GB פנויים".
+fn right_to_left(s: &str) -> bool {
+    reads_rtl(s, crate::i18n::current() == Lang::He)
+}
+
+fn reads_rtl(s: &str, hebrew: bool) -> bool {
+    let rtl = |c: &char| matches!(c, '\u{0590}'..='\u{08FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFF}');
+    s.chars().find(|c| c.is_alphabetic()).is_some_and(|c| rtl(&c)) || (hebrew && s.chars().any(|c| rtl(&c)))
+}
+
 /// Draws without a window, for tests; a picture of it is kept in the folder
 /// NP_SHOTS names (as BGRA, "name-WxH.raw").
 #[cfg(test)]
@@ -696,5 +715,19 @@ mod tests {
             assert!(all.len() <= 3, "{scale}");
         }
         assert!(moved.is_empty(), "{} of 350 differ: {:?}", moved.len(), &moved[..moved.len().min(12)]);
+    }
+
+    #[test]
+    fn hebrew_runs_right_to_left_and_the_rest_left_to_right() {
+        assert!(right_to_left("מוזיקה"));
+        assert!(right_to_left("+3 נוספים"));
+        assert!(right_to_left("12:30 · היום"));
+        assert!(!right_to_left("Spotify — שיר"));
+        assert!(!right_to_left("Wi-Fi"));
+        assert!(!right_to_left("42%"));
+        assert!(!right_to_left(""));
+        assert!(!reads_rtl("182 GB פנויים", false));
+        assert!(reads_rtl("182 GB פנויים", true));
+        assert!(!reads_rtl("Wi-Fi", true));
     }
 }
