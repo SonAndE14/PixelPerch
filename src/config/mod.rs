@@ -742,31 +742,95 @@ pub struct WidgetsCfg {
     pub units: TempUnit,
 }
 
-/// How closing or minimizing an app window looks.
+/// Speed preset for window animations.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum WindowClose {
-    /// Windows' own way: nothing extra.
+#[serde(rename_all = "snake_case")]
+pub enum AnimSpeed {
+    SuperSlow,
+    Slow,
     #[default]
-    Windows,
-    /// Aladdin's genie: the window bends into the dock as it closes or minimizes.
-    Aladdin,
+    Normal,
+    Fast,
+    SuperFast,
 }
 
-impl WindowClose {
+impl AnimSpeed {
     pub fn name(self) -> &'static str {
         match self {
-            WindowClose::Windows => "windows",
-            WindowClose::Aladdin => "aladdin",
+            AnimSpeed::SuperSlow => "super_slow",
+            AnimSpeed::Slow => "slow",
+            AnimSpeed::Normal => "normal",
+            AnimSpeed::Fast => "fast",
+            AnimSpeed::SuperFast => "super_fast",
+        }
+    }
+
+    /// Duration multiplier (>1.0 slower, <1.0 faster).
+    pub fn pace(self) -> f32 {
+        match self {
+            AnimSpeed::SuperSlow => 2.2,
+            AnimSpeed::Slow => 1.45,
+            AnimSpeed::Normal => 1.0,
+            AnimSpeed::Fast => 0.70,
+            AnimSpeed::SuperFast => 0.45,
         }
     }
 }
 
-/// The Animations settings' choices.
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
+/// The Animations settings' choices: one independent setting per window
+/// event (`"windows"` lets Windows handle it; for `restore`, `"follow"`
+/// mirrors `minimize`) plus the playback speed.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct AnimationsCfg {
-    pub window_close: WindowClose,
+    pub open: String,
+    pub close: String,
+    pub minimize: String,
+    pub restore: String,
+    pub speed: AnimSpeed,
+    /// Legacy alias kept so older `config.toml` files on this branch still load.
+    pub window_close: Option<String>,
+}
+
+impl Default for AnimationsCfg {
+    fn default() -> Self {
+        Self {
+            open: crate::animations::registry::WINDOWS.into(),
+            close: crate::animations::registry::WINDOWS.into(),
+            minimize: crate::animations::registry::WINDOWS.into(),
+            restore: crate::animations::registry::FOLLOW.into(),
+            speed: AnimSpeed::Normal,
+            window_close: None,
+        }
+    }
+}
+
+impl AnimationsCfg {
+    pub fn effective_open(&self) -> &str {
+        crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Open, &self.open)
+    }
+
+    pub fn effective_close(&self) -> &str {
+        if self.close.eq_ignore_ascii_case(crate::animations::registry::WINDOWS)
+            && let Some(legacy) = self.window_close.as_deref()
+        {
+            return crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Close, legacy);
+        }
+        crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Close, &self.close)
+    }
+
+    pub fn effective_minimize(&self) -> &str {
+        if self.minimize.eq_ignore_ascii_case(crate::animations::registry::WINDOWS)
+            && let Some(legacy) = self.window_close.as_deref()
+        {
+            return crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Minimize, legacy);
+        }
+        crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Minimize, &self.minimize)
+    }
+
+    pub fn effective_restore(&self) -> &str {
+        crate::animations::registry::normalize_setting(crate::animations::registry::Kind::Restore, &self.restore)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Default)]
@@ -946,7 +1010,34 @@ pub fn parse(text: &str) -> Result<Config, ConfigError> {
         cfg.themes = cfg.themes.iter().map(|(name, t)| (name.clone(), t.with_opacity(percent))).collect();
     }
     cfg.add_later_panels();
+    validate_animations(&cfg.animations)?;
     Ok(cfg)
+}
+
+fn validate_animations(a: &AnimationsCfg) -> Result<(), ConfigError> {
+    use crate::animations::registry::{Kind, is_valid_setting};
+    for (kind, key, val) in [
+        (Kind::Open, "open", a.open.as_str()),
+        (Kind::Close, "close", a.close.as_str()),
+        (Kind::Minimize, "minimize", a.minimize.as_str()),
+        (Kind::Restore, "restore", a.restore.as_str()),
+    ] {
+        if !is_valid_setting(kind, val) {
+            return Err(ConfigError {
+                line: None,
+                message: format!("unknown animation {val:?} for [animations].{key}"),
+            });
+        }
+    }
+    if let Some(legacy) = a.window_close.as_deref()
+        && !is_valid_setting(Kind::Close, legacy)
+    {
+        return Err(ConfigError {
+            line: None,
+            message: format!("unknown animation {legacy:?} for [animations].window_close"),
+        });
+    }
+    Ok(())
 }
 
 /// `<dir of current exe>\data`, created if missing. Never under %APPDATA%,
@@ -997,12 +1088,26 @@ mod tests {
     }
 
     #[test]
-    fn closing_windows_is_windows_own_way_until_chosen() {
+    fn animations_default_to_windows_and_configure_independently() {
         let d = parse("").unwrap();
-        assert_eq!(d.animations.window_close, WindowClose::Windows);
-        let c = parse("[animations]\nwindow_close = \"aladdin\"\n").unwrap();
-        assert_eq!(c.animations.window_close, WindowClose::Aladdin);
-        assert_eq!(c.animations.window_close.name(), "aladdin");
+        assert_eq!(d.animations.open, "windows");
+        assert_eq!(d.animations.close, "windows");
+        assert_eq!(d.animations.minimize, "windows");
+        assert_eq!(d.animations.restore, "follow");
+
+        let c = parse("[animations]\nopen = \"aladdin\"\nclose = \"aladdin\"\nminimize = \"aladdin\"\nrestore = \"windows\"\nspeed = \"super_slow\"\n").unwrap();
+        assert_eq!(c.animations.effective_open(), "aladdin");
+        assert_eq!(c.animations.effective_close(), "aladdin");
+        assert_eq!(c.animations.effective_minimize(), "aladdin");
+        assert_eq!(c.animations.effective_restore(), "windows");
+        assert_eq!(c.animations.speed, AnimSpeed::SuperSlow);
+
+        // Legacy window_close still parses cleanly.
+        let legacy = parse("[animations]\nwindow_close = \"aladdin\"\n").unwrap();
+        assert_eq!(legacy.animations.effective_close(), "aladdin");
+        assert_eq!(legacy.animations.effective_minimize(), "aladdin");
+
+        assert!(parse("[animations]\nopen = \"bogus\"\n").is_err());
         assert!(parse("[animations]\nunknown = true\n").is_err());
     }
 

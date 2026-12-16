@@ -723,5 +723,16 @@ Animations	אנימציות
 App windows	חלונות
 From Windows	מ-Windows
 Closing windows	סגירת חלונות
-Aladdin	אלדין
-Aladdin effect: the window bends into the dock when it closes or minimizes	אפקט אלדין: החלון מתעוות אל הדוק בעת סגירה או מזעור
+Animation when a minimized window returns from the dock	אנימציה כאשר חלון ממוזער חוזר מהרציף
+Animation when an app window closes	אנימציה בעת סגירת חלון אפליקציה
+Animation when an app window minimizes to the dock	אנימציה בעת מזעור חלון אפליקציה לרציף
+Animation when an app window opens	אנימציה בעת פתיחת חלון אפליקציה
+Minimizing windows	מזעור חלונות
+Opening windows	פתיחת חלונות
+Restoring windows	שחזור חלונות
+Same as minimize	כמו במזעור
+How fast window animations play	מהירות ההנפשות של חלונות
+Super slow	איטי מאוד
+Slow	איטי
+Fast	מהיר
+Super fast	מהיר מאוד

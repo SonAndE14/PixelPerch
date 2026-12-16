@@ -722,5 +722,16 @@ Animations	动画
 App windows	窗口
 From Windows	Windows 默认
 Closing windows	关闭窗口
-Aladdin	阿拉丁
-Aladdin effect: the window bends into the dock when it closes or minimizes	阿拉丁效果：窗口关闭或最小化时弯曲缩入程序坞
+Animation when a minimized window returns from the dock	最小化窗口从程序坞恢复时的动画
+Animation when an app window closes	关闭应用窗口时的动画
+Animation when an app window minimizes to the dock	将应用窗口最小化到程序坞时的动画
+Animation when an app window opens	打开应用窗口时的动画
+Minimizing windows	最小化窗口
+Opening windows	打开窗口
+Restoring windows	恢复窗口
+Same as minimize	与最小化相同
+How fast window animations play	窗口动画的播放速度
+Super slow	极慢
+Slow	慢速
+Fast	快速
+Super fast	极快

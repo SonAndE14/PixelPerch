@@ -722,5 +722,16 @@ Animations	Animações
 App windows	Janelas
 From Windows	Do Windows
 Closing windows	Fechamento de janelas
-Aladdin	Aladim
-Aladdin effect: the window bends into the dock when it closes or minimizes	Efeito Aladim: a janela se curva em direção ao dock ao fechar ou minimizar
+Animation when a minimized window returns from the dock	Animação quando uma janela minimizada volta do dock
+Animation when an app window closes	Animação ao fechar uma janela
+Animation when an app window minimizes to the dock	Animação ao minimizar uma janela para o dock
+Animation when an app window opens	Animação ao abrir uma janela
+Minimizing windows	Minimização de janelas
+Opening windows	Abertura de janelas
+Restoring windows	Restauração de janelas
+Same as minimize	Igual ao minimizar
+How fast window animations play	Velocidade das animações das janelas
+Super slow	Super lento
+Slow	Lento
+Fast	Rápido
+Super fast	Super rápido

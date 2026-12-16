@@ -16,8 +16,6 @@ Add a task, e.g. Pay rent friday
 Add a time, like 6pm or tomorrow
 Add your own
 Airplane mode
-Aladdin
-Aladdin effect: the window bends into the dock when it closes or minimizes
 All
 All apps
 All day
@@ -25,6 +23,10 @@ Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Always
 Animation speed
+Animation when a minimized window returns from the dock
+Animation when an app window closes
+Animation when an app window minimizes to the dock
+Animation when an app window opens
 Animations
 Anime
 App
@@ -149,6 +151,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes
 Events from the calendars you use
 Every screen
 Extend
+Fast
 Fetched from LRCLIB using only the song title and artist
 File shelf
 Files
@@ -200,6 +203,7 @@ Hide the dock
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
 How fast the dock moves
+How fast window animations play
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
@@ -276,6 +280,7 @@ Microphone is muted
 Microphone mute
 Microphone on the dock
 Minimal
+Minimizing windows
 Mirror Windows notifications in the island
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -387,6 +392,7 @@ Open height
 Open network
 Open width
 Open {}
+Opening windows
 Opens Windows' search
 Opens the Search tab from any app
 Or copy a website's link or a program's path, then press Paste link.
@@ -444,9 +450,11 @@ Remove PixelPerch from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
+Restoring windows
 Right
 Rose
 Same as Windows
+Same as minimize
 Saved as {}
 Saved just now
 Saved {} ago
@@ -486,6 +494,7 @@ Shrink to a thin line so it never covers tabs
 Side
 Sign-in options
 Size
+Slow
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -508,6 +517,8 @@ Sticky keys aren't available
 Stopped; the rest wasn't converted
 Storage
 Sunset
+Super fast
+Super slow
 Support PixelPerch
 Synced lyrics
 Tabs

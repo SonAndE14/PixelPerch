@@ -722,5 +722,16 @@ Animations	Анимации
 App windows	Окна
 From Windows	Как в Windows
 Closing windows	Закрытие окон
-Aladdin	Аладдин
-Aladdin effect: the window bends into the dock when it closes or minimizes	Эффект Аладдина: окно изгибается к доку при закрытии или сворачивании
+Animation when a minimized window returns from the dock	Анимация при возврате свёрнутого окна из дока
+Animation when an app window closes	Анимация при закрытии окна приложения
+Animation when an app window minimizes to the dock	Анимация при сворачивании окна приложения в док
+Animation when an app window opens	Анимация при открытии окна приложения
+Minimizing windows	Сворачивание окон
+Opening windows	Открытие окон
+Restoring windows	Восстановление окон
+Same as minimize	Как при сворачивании
+How fast window animations play	Скорость анимации окон
+Super slow	Очень медленно
+Slow	Медленно
+Fast	Быстро
+Super fast	Очень быстро

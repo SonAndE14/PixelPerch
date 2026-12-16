@@ -722,5 +722,16 @@ Animations	Animations
 App windows	Fenêtres
 From Windows	De Windows
 Closing windows	Fermeture des fenêtres
-Aladdin	Aladdin
-Aladdin effect: the window bends into the dock when it closes or minimizes	Effet Aladdin : la fenêtre se plie vers le dock à la fermeture ou à la réduction
+Animation when a minimized window returns from the dock	Animation lorsqu'une fenêtre réduite revient du dock
+Animation when an app window closes	Animation lors de la fermeture d'une fenêtre
+Animation when an app window minimizes to the dock	Animation lors de la réduction d'une fenêtre vers le dock
+Animation when an app window opens	Animation lors de l'ouverture d'une fenêtre
+Minimizing windows	Réduction des fenêtres
+Opening windows	Ouverture des fenêtres
+Restoring windows	Restauration des fenêtres
+Same as minimize	Identique à la réduction
+How fast window animations play	Vitesse des animations des fenêtres
+Super slow	Très lent
+Slow	Lent
+Fast	Rapide
+Super fast	Très rapide

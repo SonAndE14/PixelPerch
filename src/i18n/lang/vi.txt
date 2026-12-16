@@ -722,5 +722,16 @@ Animations	Hoạt ảnh
 App windows	Cửa sổ
 From Windows	Từ Windows
 Closing windows	Đóng cửa sổ
-Aladdin	Aladdin
-Aladdin effect: the window bends into the dock when it closes or minimizes	Hiệu ứng Aladdin: cửa sổ cong về phía dock khi đóng hoặc thu nhỏ
+Animation when a minimized window returns from the dock	Hiệu ứng khi cửa sổ thu nhỏ quay lại từ thanh dock
+Animation when an app window closes	Hiệu ứng khi đóng cửa sổ ứng dụng
+Animation when an app window minimizes to the dock	Hiệu ứng khi thu nhỏ cửa sổ ứng dụng vào dock
+Animation when an app window opens	Hiệu ứng khi mở cửa sổ ứng dụng
+Minimizing windows	Thu nhỏ cửa sổ
+Opening windows	Mở cửa sổ
+Restoring windows	Khôi phục cửa sổ
+Same as minimize	Giống khi thu nhỏ
+How fast window animations play	Tốc độ phát hiệu ứng cửa sổ
+Super slow	Rất chậm
+Slow	Chậm
+Fast	Nhanh
+Super fast	Rất nhanh

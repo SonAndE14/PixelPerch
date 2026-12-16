@@ -209,8 +209,8 @@ pub struct App {
     wifi: Option<WifiWatch>,
     /// Holds the volume keys so only the notch shows the volume popup.
     volume_keys: Option<VolumeKeys>,
-    /// The Aladdin window effect, while chosen in Settings.
-    aladdin: Option<crate::animations::window_close::AladdinClose>,
+    /// Independent window animation listeners and playback host.
+    animations: crate::animations::Manager,
     /// Opened from the dock: stays open until this tick (ms) or until the
     /// pointer arrives, as it starts far from the island.
     held_until: Option<u64>,
@@ -511,7 +511,7 @@ impl App {
             bluetooth: None,
             wifi: None,
             volume_keys: None,
-            aladdin: None,
+            animations: crate::animations::Manager::default(),
             held_until: None,
             brightness: None,
             brightness_primed: false,
@@ -606,14 +606,8 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
-        if self.cfg.current.animations.window_close == crate::config::WindowClose::Aladdin {
-            if self.aladdin.is_none() {
-                self.aladdin = crate::animations::window_close::AladdinClose::start(self.cfg.current.animations.window_close.name())
-                    .inspect_err(|e| log::debug(e))
-                    .ok();
-            }
-        } else {
-            self.aladdin = None;
+        if let Err(e) = self.animations.sync(&self.cfg.current.animations) {
+            log::debug(&e);
         }
         self.update_daily();
         update::sync(self.cfg.current.general.updates, &self.tx);

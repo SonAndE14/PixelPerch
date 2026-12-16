@@ -26,7 +26,7 @@ pub const IGNORED_CLASSES: [&str; 11] = [
     "PixelPerchTip",
     "PixelPerchPeek",
     "PixelPerchOverlay",
-    "PixelPerchAladdin",
+    "PixelPerchAnim",
 ];
 
 /// What the taskbar rules need to know about a window.

@@ -189,7 +189,7 @@ pub fn activate(h: isize) {
         let parked = is_parked(hwnd);
         if IsIconic(hwnd).as_bool() || parked {
             let maximised = parked && IsZoomed(hwnd).as_bool();
-            crate::animations::window_close::restoring(h);
+            crate::animations::on_restore(h);
             let _ = ShowWindow(hwnd, SW_RESTORE);
             if maximised {
                 let _ = ShowWindow(hwnd, SW_MAXIMIZE);
@@ -296,7 +296,7 @@ fn wait_until(mut done: impl FnMut() -> bool) -> bool {
 }
 
 pub fn minimize(h: isize) {
-    crate::animations::window_close::minimizing(h);
+    crate::animations::on_minimize(h);
     unsafe {
         let _ = ShowWindow(HWND(h as *mut _), SW_MINIMIZE);
     }
@@ -304,7 +304,7 @@ pub fn minimize(h: isize) {
 
 /// Asks a window to close, as its own close button would.
 pub fn close(h: isize) {
-    crate::animations::window_close::closing(h);
+    crate::animations::on_close(h);
     unsafe {
         let _ = PostMessageW(Some(HWND(h as *mut _)), WM_CLOSE, WPARAM(0), LPARAM(0));
     }
