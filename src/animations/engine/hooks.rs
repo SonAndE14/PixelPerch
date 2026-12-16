@@ -20,17 +20,18 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_DOWN, VK_
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, EVENT_OBJECT_CLOAKED, EVENT_OBJECT_CREATE, EVENT_OBJECT_DESTROY,
     EVENT_OBJECT_HIDE, EVENT_OBJECT_SHOW, EVENT_OBJECT_UNCLOAKED, EVENT_SYSTEM_FOREGROUND,
-    EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, GA_ROOT, GetAncestor, GetClassNameW,
-    GetMessageW, KBDLLHOOKSTRUCT, MSLLHOOKSTRUCT, MSG, OBJID_WINDOW, PM_NOREMOVE, PeekMessageW,
-    PostThreadMessageW, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL, WH_MOUSE_LL,
-    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_QUIT,
-    WM_SYSKEYDOWN, WindowFromPoint,
+    EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MOVESIZEEND, GA_ROOT, GetAncestor,
+    GetClassNameW, GetForegroundWindow, GetMessageW, KBDLLHOOKSTRUCT, MSLLHOOKSTRUCT, MSG, OBJID_WINDOW, PM_NOREMOVE,
+    PeekMessageW, PostThreadMessageW, SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL,
+    WH_MOUSE_LL, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_QUIT, WM_SYSKEYDOWN, WindowFromPoint,
 };
 
 use super::capture::Snapshot;
 use super::player::{Player, notify_gone};
 use crate::animations::listen::{windows_close, windows_minimize, windows_open, windows_restore};
 use crate::animations::registry::Kind;
+use crate::animations::state;
 
 const WM_MOUSE_ACT: u32 = WM_APP + 1;
 const WM_KEY_ACT: u32 = WM_APP + 2;
@@ -246,6 +247,7 @@ fn hook_loop(ready: &mpsc::Sender<Result<u32, String>>, stop: Arc<AtomicBool>) {
 
     let ranges = [
         (EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND),
+        (EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND),
         (EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND),
         (EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE),
         (EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED),
@@ -255,6 +257,11 @@ fn hook_loop(ready: &mpsc::Sender<Result<u32, String>>, stop: Arc<AtomicBool>) {
         win_events.push(unsafe {
             SetWinEventHook(first, last, None, Some(on_event), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS)
         });
+    }
+    state::sync_existing();
+    let front = unsafe { GetForegroundWindow() };
+    if !front.is_invalid() {
+        state::observe_open(front.0 as isize, true);
     }
     HOOK_TID.store(id, Ordering::Relaxed);
     let _ = ready.send(Ok(id));
@@ -345,6 +352,16 @@ fn handle_mouse_down(x: i32, y: i32, pending: &mut Option<(isize, Snapshot, Kind
             mute(h);
             remember_pre(h, snapshot, Some(kind));
         }
+        return;
+    }
+
+    // Keep the clicked app's live snapshot & rect fresh in `state` so
+    // in-app close actions (File -> Exit, custom buttons) also animate cleanly.
+    if want_close {
+        let front = unsafe { GetForegroundWindow() };
+        if !front.is_invalid() {
+            state::refresh_live_snapshot(front.0 as isize);
+        }
     }
 }
 
@@ -427,6 +444,10 @@ unsafe extern "system" fn on_event(
         EVENT_OBJECT_SHOW | EVENT_OBJECT_UNCLOAKED => windows_open::on_show(h),
         EVENT_SYSTEM_FOREGROUND => {
             super::spots::request_refresh();
+            state::observe_open(h, true);
+        }
+        EVENT_SYSTEM_MOVESIZEEND => {
+            state::observe_geometry(h);
         }
         EVENT_SYSTEM_MINIMIZESTART => {
             notify_gone(h);

@@ -331,8 +331,8 @@ fn resolve_entrance_snapshot(
         }
         if let Some(mut snap) = cached {
             if let Some(r) = unsafe { window_rect(w) }
-                && r.width() >= 32
-                && r.height() >= 32
+                .filter(|r| r.width() >= 32 && r.height() >= 32)
+                .or_else(|| crate::animations::state::remembered_rect_for_hwnd(hwnd))
             {
                 snap.rect = r;
             }

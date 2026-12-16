@@ -8,16 +8,10 @@
 //! up automatically without editing any other files.
 
 mod aladdin;
-#[allow(dead_code)]
-mod fade;
 pub mod raster;
-#[allow(dead_code)]
-mod scale;
-#[allow(dead_code)]
-mod slide;
 
 use super::registry::Effect;
 
-/// Active effects (focused on Aladdin for now; other effects kept in `effects/`
-/// and ignored until polished).
+/// Active effects.
+
 pub static ALL: &[&dyn Effect] = &[&aladdin::Aladdin];

@@ -68,6 +68,7 @@ pub fn on_command(h: isize) {
 
 /// Called on `EVENT_SYSTEM_MINIMIZEEND` (e.g. restored from Windows' taskbar or Alt+Tab).
 pub fn on_event_restore(h: isize) {
+    crate::animations::state::observe_open(h, false);
     if !is_active() || !DEDUP.mark(h) {
         return;
     }

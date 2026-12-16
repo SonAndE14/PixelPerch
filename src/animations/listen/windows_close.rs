@@ -12,6 +12,7 @@ use crate::animations::engine::capture::{Snapshot, capture_window, is_app_window
 use crate::animations::engine::hooks::{give_back, mute, take_pre};
 use crate::animations::engine::player::Job;
 use crate::animations::registry::{Effect, Kind};
+use crate::animations::state;
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static EFFECT: Mutex<Option<&'static dyn Effect>> = Mutex::new(None);
@@ -42,8 +43,10 @@ pub fn on_command(h: isize) {
     let Some(effect) = current_effect() else { return };
     let hwnd = HWND(h as *mut _);
     mute(h);
-    match capture_window(hwnd) {
+    let cap = capture_window(hwnd).or_else(|| state::mark_closed_and_take_snapshot(h));
+    match cap {
         Some(snapshot) => {
+            let _ = state::mark_closed_and_take_snapshot(h);
             if !send_job(h, snapshot, effect) {
                 give_back(h);
             }
@@ -64,8 +67,10 @@ pub fn on_alt_f4() {
             let h = front.0 as isize;
             if !DEDUP.seen_recently(h) {
                 mute(h);
-                match capture_window(front) {
+                let cap = capture_window(front).or_else(|| state::mark_closed_and_take_snapshot(h));
+                match cap {
                     Some(snapshot) => {
+                        let _ = state::mark_closed_and_take_snapshot(h);
                         if !send_job(h, snapshot, effect) {
                             give_back(h);
                         }
@@ -79,6 +84,7 @@ pub fn on_alt_f4() {
 
 /// Called on mouse-up over a standard `HTCLOSE` titlebar button.
 pub fn trigger_with_snapshot(h: isize, snapshot: Snapshot) {
+    let _ = state::mark_closed_and_take_snapshot(h);
     if !is_active() {
         give_back(h);
         return;
@@ -94,12 +100,20 @@ pub fn trigger_with_snapshot(h: isize, snapshot: Snapshot) {
 
 /// Called on `EVENT_OBJECT_DESTROY`, `EVENT_OBJECT_HIDE`, or `EVENT_OBJECT_CLOAKED`.
 pub fn on_event_hide_or_destroy(h: isize) {
+    let tracked = state::is_tracked(h);
+    let cached_snap = state::mark_closed_and_take_snapshot(h);
     if !is_active() || DEDUP.seen_recently(h) {
         return;
     }
     let Some(effect) = current_effect() else { return };
-    if let Some((snapshot, hint)) = take_pre(h)
-        && hint != Some(Kind::Minimize)
+    if let Some((snapshot, hint)) = take_pre(h) {
+        if hint != Some(Kind::Minimize) && !send_job(h, snapshot, effect) {
+            give_back(h);
+        }
+        return;
+    }
+    if tracked
+        && let Some(snapshot) = cached_snap
         && !send_job(h, snapshot, effect)
     {
         give_back(h);

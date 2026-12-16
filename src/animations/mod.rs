@@ -6,6 +6,7 @@ pub mod effects;
 pub mod engine;
 pub mod listen;
 pub mod registry;
+pub mod state;
 
 pub use engine::spots;
 
@@ -56,6 +57,7 @@ impl Drop for Manager {
         listen::windows_minimize::configure(None);
         listen::windows_restore::configure(None);
         listen::set_player(None);
+        state::flush_sync();
     }
 }
 

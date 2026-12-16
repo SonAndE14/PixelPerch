@@ -227,6 +227,7 @@ pub fn on_show(h: isize) {
         }
     };
     spots::request_refresh();
+    crate::animations::state::observe_open(h, false);
 
     if !dispatch(Job::Entrance {
         hwnd: h,

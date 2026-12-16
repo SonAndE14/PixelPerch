@@ -15,6 +15,7 @@ use crate::animations::engine::capture::{Snapshot, capture_window, is_app_window
 use crate::animations::engine::hooks::{give_back, mute, remember_pre, take_pre};
 use crate::animations::engine::player::Job;
 use crate::animations::registry::{Effect, Kind};
+use crate::animations::state;
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static EFFECT: Mutex<Option<&'static dyn Effect>> = Mutex::new(None);
@@ -39,6 +40,7 @@ fn current_effect() -> Option<&'static dyn Effect> {
 }
 
 fn cache_minimized(h: isize, snapshot: Snapshot) {
+    state::mark_minimized(h, Some(snapshot.rect));
     if !windows_restore::is_active() {
         return;
     }
