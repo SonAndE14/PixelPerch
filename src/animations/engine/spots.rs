@@ -147,7 +147,7 @@ fn known_appid_aliases(stem: &str) -> &'static [&'static str] {
         "msedge" => &["MSEdge"],
         "firefox" => &["Mozilla.Firefox"],
         "code" => &["VisualStudioCode"],
-        "antigravity" => &["com.google.antigravity"],
+        "editor" => &["com.example.editor"],
         "systemsettings" => &["windows.immersivecontrolpanel"],
         "snippingtool" => &["Microsoft.ScreenSketch"],
         _ => &[],
@@ -389,10 +389,10 @@ mod tests {
         let buttons = [
             button("Chrome", "Google Chrome anclado", 100, 1032),
             button("Brave", "Brave Browser anclado", 200, 1032),
-            button("D:\\apps\\ytm-rs.exe", "ytm-rs anclado", 300, 1032),
+            button("C:\\Apps\\Demo.exe", "Demo anclado", 300, 1032),
         ];
         assert_eq!(pick(&buttons, &key(Some("Brave"), None, ""), near), Some(buttons[1].rect));
-        assert_eq!(pick(&buttons, &key(None, Some("d:\\APPS\\YTM-RS.EXE"), ""), near), Some(buttons[2].rect));
+        assert_eq!(pick(&buttons, &key(None, Some("c:\\APPS\\DEMO.EXE"), ""), near), Some(buttons[2].rect));
     }
 
     #[test]
@@ -400,14 +400,14 @@ mod tests {
         let near = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
         let buttons = [
             button("Microsoft.Windows.Explorer", "Explorador de archivos - 1 ventana de ejecución anclado", 785, 1032),
-            button("com.google.antigravity", "Antigravity - 1 ventana de ejecución", 1181, 1032),
+            button("com.example.editor", "Editor - 1 running window", 1181, 1032),
         ];
         assert_eq!(
             pick(&buttons, &key(None, Some("C:\\Windows\\explorer.exe"), "PixelPerch"), near),
             Some(buttons[0].rect)
         );
         assert_eq!(
-            pick(&buttons, &key(None, Some("C:\\Apps\\Antigravity.exe"), "PixelPerch - Antigravity"), near),
+            pick(&buttons, &key(None, Some("C:\\Apps\\Editor.exe"), "Project - Editor"), near),
             Some(buttons[1].rect)
         );
     }
