@@ -718,3 +718,20 @@ Frequent	자주 사용
 Pinned	고정됨
 Tray icons	트레이 아이콘
 Hidden	숨김
+Animations	애니메이션
+App windows	창
+From Windows	Windows 기본
+Closing windows	창 닫기
+Animation when a minimized window returns from the dock	최소화된 창이 독에서 돌아올 때의 애니메이션
+Animation when an app window closes	앱 창이 닫힐 때의 애니메이션
+Animation when an app window minimizes to the dock	앱 창이 독으로 최소화될 때의 애니메이션
+Animation when an app window opens	앱 창이 열릴 때의 애니메이션
+Minimizing windows	창 최소화
+Opening windows	창 열기
+Restoring windows	창 복원
+Same as minimize	최소화와 동일
+How fast window animations play	창 애니메이션 재생 속도
+Super slow	매우 느리게
+Slow	느리게
+Fast	빠르게
+Super fast	매우 빠르게

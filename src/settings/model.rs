@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{AnimSpeed, Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -51,6 +51,10 @@ pub enum Control {
     Player,
     /// The languages as chips (`general.language`).
     Language,
+    /// Window animation selector chips (`animations.<key>`), populated from `animations::registry`.
+    Animation { key: &'static str, kind: crate::animations::registry::Kind },
+    /// Speed preset chips (`animations.speed`).
+    AnimSpeed,
 }
 
 pub struct Row {
@@ -88,6 +92,8 @@ impl Control {
                 | Control::AiAssistants
                 | Control::AiAdd
                 | Control::Player
+                | Control::Animation { .. }
+                | Control::AnimSpeed
         )
     }
 }
@@ -565,6 +571,40 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
             ],
         },
+        Page {
+            title: k!("Animations"),
+            glyph: '\u{E768}',
+            subtitle: k!("App windows"),
+            colour: Rgba(0x0E, 0xA5, 0xE9, 0xFF),
+            rows: vec![
+                row(
+                    k!("Opening windows"),
+                    k!("Animation when an app window opens"),
+                    Control::Animation { key: "open", kind: crate::animations::registry::Kind::Open },
+                ),
+                row(
+                    k!("Closing windows"),
+                    k!("Animation when an app window closes"),
+                    Control::Animation { key: "close", kind: crate::animations::registry::Kind::Close },
+                ),
+                row(
+                    k!("Minimizing windows"),
+                    k!("Animation when an app window minimizes to the dock"),
+                    Control::Animation { key: "minimize", kind: crate::animations::registry::Kind::Minimize },
+                ),
+                row(
+                    k!("Restoring windows"),
+                    k!("Animation when a minimized window returns from the dock"),
+                    Control::Animation { key: "restore", kind: crate::animations::registry::Kind::Restore },
+                ),
+                row(
+                    k!("Animation speed"),
+                    k!("How fast window animations play"),
+                    Control::AnimSpeed,
+                )
+                .apart(),
+            ],
+        },
         Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Updates"), "", Control::Updates)] },
     ]
 }
@@ -585,6 +625,43 @@ pub fn slider_value(frac: f32, min: f32, max: f32, step: f32) -> f32 {
 /// config field is an integer.
 pub fn slider_toml(v: f32, step: f32) -> String {
     if step >= 1.0 && v.fract() == 0.0 { format!("{}", v as i64) } else { format!("{v:.1}") }
+}
+
+/// Options for an animation selector: `(config_value, label, is_i18n_key)`.
+/// Built dynamically from `animations::registry`, so adding a new animation
+/// requires no changes here.
+pub fn animation_options(kind: crate::animations::registry::Kind) -> Vec<(&'static str, &'static str, bool)> {
+    use crate::animations::registry::{FOLLOW, Kind, WINDOWS, available};
+    let mut out = vec![(WINDOWS, k!("From Windows"), true)];
+    if kind == Kind::Restore {
+        out.push((FOLLOW, k!("Same as minimize"), true));
+    }
+    for e in available(kind) {
+        out.push((e.name(), e.label(), false));
+    }
+    out
+}
+
+/// Active config value for `kind` (canonicalized).
+pub fn chosen_animation(cfg: &Config, kind: crate::animations::registry::Kind) -> &str {
+    use crate::animations::registry::Kind;
+    match kind {
+        Kind::Open => cfg.animations.effective_open(),
+        Kind::Close => cfg.animations.effective_close(),
+        Kind::Minimize => cfg.animations.effective_minimize(),
+        Kind::Restore => cfg.animations.effective_restore(),
+    }
+}
+
+/// Speed options for window animations, from slowest to fastest.
+pub fn animation_speeds() -> &'static [(&'static str, &'static str, AnimSpeed)] {
+    &[
+        ("super_slow", k!("Super slow"), AnimSpeed::SuperSlow),
+        ("slow", k!("Slow"), AnimSpeed::Slow),
+        ("normal", k!("Normal"), AnimSpeed::Normal),
+        ("fast", k!("Fast"), AnimSpeed::Fast),
+        ("super_fast", k!("Super fast"), AnimSpeed::SuperFast),
+    ]
 }
 
 /// The choices of `general.language`: its value and what the chip says,
@@ -686,6 +763,28 @@ mod tests {
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs[0], 0..PANELS.len(), "tabs on and off share the first card");
+    }
+
+    #[test]
+    fn animations_page_has_independent_controls_for_each_event() {
+        use crate::animations::registry::Kind;
+        let page = pages().into_iter().find(|p| p.title == "Animations").expect("Animations page");
+        assert_eq!(page.rows.len(), 5);
+        assert!(matches!(page.rows[0].control, Control::Animation { key: "open", kind: Kind::Open }));
+        assert!(matches!(page.rows[1].control, Control::Animation { key: "close", kind: Kind::Close }));
+        assert!(matches!(page.rows[2].control, Control::Animation { key: "minimize", kind: Kind::Minimize }));
+        assert!(matches!(page.rows[3].control, Control::Animation { key: "restore", kind: Kind::Restore }));
+        assert!(matches!(page.rows[4].control, Control::AnimSpeed));
+        for (val, _, _) in animation_speeds() {
+            assert!(crate::config::parse(&set_value("", "animations", "speed", &toml_string(val))).is_ok(), "animations.speed = {val}");
+        }
+        for (key, kind) in [("open", Kind::Open), ("close", Kind::Close), ("minimize", Kind::Minimize), ("restore", Kind::Restore)] {
+            for (v, _, _) in animation_options(kind) {
+                assert!(crate::config::parse(&set_value("", "animations", key, &toml_string(v))).is_ok(), "animations.{key} = {v}");
+            }
+        }
+        let tabs = pages().into_iter().find(|p| p.title == "Tabs").expect("Tabs page");
+        assert!(!tabs.rows.iter().any(|r| matches!(r.control, Control::Panel("animations"))));
     }
 
     #[test]

@@ -718,3 +718,20 @@ Frequent	Frecuentes
 Pinned	Anclados
 Tray icons	Iconos de bandeja
 Hidden	Oculta
+Animations	Animaciones
+App windows	Ventanas
+From Windows	De Windows
+Closing windows	Cierre de ventanas
+Animation when a minimized window returns from the dock	Animación cuando una ventana minimizada vuelve del dock
+Animation when an app window closes	Animación al cerrar una ventana
+Animation when an app window minimizes to the dock	Animación al minimizar una ventana al dock
+Animation when an app window opens	Animación al abrir una ventana
+Minimizing windows	Minimizado de ventanas
+Opening windows	Apertura de ventanas
+Restoring windows	Restauración de ventanas
+Same as minimize	Igual que al minimizar
+How fast window animations play	Qué tan rápido se reproducen las animaciones de ventanas
+Super slow	Súper lento
+Slow	Lento
+Fast	Rápido
+Super fast	Súper rápido

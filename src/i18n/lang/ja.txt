@@ -718,3 +718,20 @@ Frequent	よく使う
 Pinned	ピン留め済み
 Tray icons	トレイアイコン
 Hidden	非表示
+Animations	アニメーション
+App windows	ウィンドウ
+From Windows	Windows のまま
+Closing windows	ウィンドウを閉じる
+Animation when a minimized window returns from the dock	最小化されたウィンドウがドックから戻るときのアニメーション
+Animation when an app window closes	アプリウィンドウを閉じるときのアニメーション
+Animation when an app window minimizes to the dock	アプリウィンドウをドックに最小化するときのアニメーション
+Animation when an app window opens	アプリウィンドウを開くときのアニメーション
+Minimizing windows	ウィンドウを最小化
+Opening windows	ウィンドウを開く
+Restoring windows	ウィンドウを復元
+Same as minimize	最小化と同じ
+How fast window animations play	ウィンドウアニメーションの再生速度
+Super slow	とても遅い
+Slow	遅い
+Fast	速い
+Super fast	とても速い

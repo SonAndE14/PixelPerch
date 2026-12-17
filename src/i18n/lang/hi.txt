@@ -718,3 +718,20 @@ Frequent	बार-बार
 Pinned	पिन किए गए
 Tray icons	ट्रे आइकन
 Hidden	छिपा हुआ
+Animations	एनिमेशन
+App windows	विंडो
+From Windows	Windows से
+Closing windows	विंडो बंद करना
+Animation when a minimized window returns from the dock	मिनीमाइज़ की गई विंडो डॉक से वापस आने पर एनीमेशन
+Animation when an app window closes	ऐप विंडो बंद होने पर एनीमेशन
+Animation when an app window minimizes to the dock	ऐप विंडो डॉक में मिनीमाइज़ होने पर एनीमेशन
+Animation when an app window opens	ऐप विंडो खुलने पर एनीमेशन
+Minimizing windows	विंडो मिनीमाइज़ करना
+Opening windows	विंडो खोलना
+Restoring windows	विंडो रीस्टोर करना
+Same as minimize	मिनीमाइज़ जैसा ही
+How fast window animations play	विंडो एनीमेशन कितनी तेज़ चलें
+Super slow	बहुत धीमा
+Slow	धीमा
+Fast	तेज़
+Super fast	बहुत तेज़

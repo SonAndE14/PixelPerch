@@ -718,3 +718,20 @@ Frequent	Häufig
 Pinned	Angeheftet
 Tray icons	Tray-Symbole
 Hidden	Ausgeblendet
+Animations	Animationen
+App windows	Fenster
+From Windows	Von Windows
+Closing windows	Fenster schließen
+Animation when a minimized window returns from the dock	Animation, wenn ein minimiertes Fenster aus dem Dock zurückkehrt
+Animation when an app window closes	Animation beim Schließen eines App-Fensters
+Animation when an app window minimizes to the dock	Animation beim Minimieren eines App-Fensters ins Dock
+Animation when an app window opens	Animation beim Öffnen eines App-Fensters
+Minimizing windows	Fenster minimieren
+Opening windows	Fenster öffnen
+Restoring windows	Fenster wiederherstellen
+Same as minimize	Wie beim Minimieren
+How fast window animations play	Wie schnell Fensteranimationen abgespielt werden
+Super slow	Sehr langsam
+Slow	Langsam
+Fast	Schnell
+Super fast	Sehr schnell

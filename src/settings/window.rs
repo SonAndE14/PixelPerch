@@ -37,7 +37,7 @@ use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{Control, Page, Row, animation_options, animation_speeds, cards, chosen_animation, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -50,7 +50,7 @@ use crate::ui::touch;
 
 const CLASS: PCWSTR = w!("PixelPerchSettings");
 const START_W: f32 = 940.0;
-const START_H: f32 = 660.0;
+const START_H: f32 = 700.0;
 const MIN_W: f32 = 780.0;
 const MIN_H: f32 = 520.0;
 const SIDEBAR_W: f32 = 236.0;
@@ -884,6 +884,8 @@ impl View {
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_languages(p, r, hits),
+            Control::Animation { key, kind } => self.draw_animations(p, r, key, *kind, hits),
+            Control::AnimSpeed => self.draw_animation_speeds(p, r, hits),
             Control::Calendars => {
                 let mut cal = Vec::new();
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
@@ -972,6 +974,40 @@ impl View {
             let sub = system.then(|| crate::i18n::windows_lang().native_name());
             widgets::chip(p, &self.ptr, chip, if system { tr(name) } else { name }, sub, code == chosen);
             hits.push((chip, Hit::Language(code)));
+        }
+    }
+
+    /// Animation options as chips, populated automatically from `animations::registry`.
+    fn draw_animations(&self, p: &mut Painter, r: RectF, key: &'static str, kind: crate::animations::registry::Kind, hits: &mut Vec<(RectF, Hit)>) {
+        let opts = animation_options(kind);
+        let in_row = languages_in_row(r.w);
+        let w = (r.w - 2.0 * INSET - (in_row - 1) as f32 * LANG_GAP) / in_row as f32;
+        let chosen = chosen_animation(&self.cfg, kind);
+        let follow_sub = (kind == crate::animations::registry::Kind::Restore).then(|| {
+            let m = self.cfg.animations.effective_minimize();
+            crate::animations::registry::find(crate::animations::registry::Kind::Minimize, m)
+                .map_or_else(|| tr("From Windows"), |e| e.label())
+        });
+        for (i, (val, label, translate)) in opts.into_iter().enumerate() {
+            let x = r.x + INSET + (i % in_row) as f32 * (w + LANG_GAP);
+            let chip = RectF { x, y: r.y + LANG_TOP + (i / in_row) as f32 * LANG_STEP, w, h: LANG_H };
+            let text = if translate { tr(label) } else { label };
+            let sub = if val == crate::animations::registry::FOLLOW { follow_sub } else { None };
+            widgets::chip(p, &self.ptr, chip, text, sub, val == chosen);
+            hits.push((chip, Hit::Choice("animations", key, val)));
+        }
+    }
+
+    fn draw_animation_speeds(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
+        let opts = animation_speeds();
+        let in_row = languages_in_row(r.w);
+        let w = (r.w - 2.0 * INSET - (in_row - 1) as f32 * LANG_GAP) / in_row as f32;
+        let cur = self.cfg.animations.speed;
+        for (i, &(val, label, speed)) in opts.iter().enumerate() {
+            let x = r.x + INSET + (i % in_row) as f32 * (w + LANG_GAP);
+            let chip = RectF { x, y: r.y + LANG_TOP + (i / in_row) as f32 * LANG_STEP, w, h: LANG_H };
+            widgets::chip(p, &self.ptr, chip, tr(label), None, cur == speed);
+            hits.push((chip, Hit::Choice("animations", "speed", val)));
         }
     }
 
@@ -1095,6 +1131,14 @@ fn language_height(w: f32) -> f32 {
     LANG_TOP + languages().len().div_ceil(languages_in_row(w)) as f32 * LANG_STEP - LANG_GAP + 20.0
 }
 
+fn animation_height(kind: crate::animations::registry::Kind, w: f32) -> f32 {
+    LANG_TOP + animation_options(kind).len().div_ceil(languages_in_row(w)) as f32 * LANG_STEP - LANG_GAP + 20.0
+}
+
+fn anim_speed_height(w: f32) -> f32 {
+    LANG_TOP + animation_speeds().len().div_ceil(languages_in_row(w)) as f32 * LANG_STEP - LANG_GAP + 20.0
+}
+
 /// How many fit side by side in a row this wide.
 fn themes_in_row(w: f32) -> usize {
     ((w - 2.0 * INSET + SWATCH_GAP) / (SWATCH_W + SWATCH_GAP)).max(1.0) as usize
@@ -1111,6 +1155,8 @@ fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
         Control::Updates => 112.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
         Control::Language => language_height(w),
+        Control::Animation { kind, .. } => animation_height(kind, w),
+        Control::AnimSpeed => anim_speed_height(w),
         _ if r.desc.is_empty() => ROW_H,
         _ => ROW_DESC_H,
     }
