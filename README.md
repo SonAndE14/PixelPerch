@@ -31,6 +31,12 @@
 
 </div>
 
+> **This is our fork**, [SonAndE14/PixelPerch](https://github.com/SonAndE14/PixelPerch),
+> kept in step with the original, [Rover1218/PixelPerch](https://github.com/Rover1218/PixelPerch).
+> On top of it: window animations (the Aladdin genie on open, close, minimise and restore),
+> wallpapers from a folder of your own pictures or from several sections at once, and a few
+> smaller additions. Portable builds are in [our releases](https://github.com/SonAndE14/PixelPerch/releases).
+
 PixelPerch sits at the top of your screen as a small pill with the time. Point
 at it and it opens: music, search, clipboard history, notes, reminders, quick
 settings and more. If you like, it also replaces the taskbar with a glass dock.
