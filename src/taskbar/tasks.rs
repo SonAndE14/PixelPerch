@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 pub const KEEP_PLACE: Duration = Duration::from_secs(5);
 
 /// Classes that never get a button: Windows' shell and our own windows.
-pub const IGNORED_CLASSES: [&str; 10] = [
+pub const IGNORED_CLASSES: [&str; 11] = [
     "Shell_TrayWnd",
     "Shell_SecondaryTrayWnd",
     "Progman",
@@ -26,6 +26,7 @@ pub const IGNORED_CLASSES: [&str; 10] = [
     "PixelPerchTip",
     "PixelPerchPeek",
     "PixelPerchOverlay",
+    "PixelPerchAnim",
 ];
 
 /// What the taskbar rules need to know about a window.

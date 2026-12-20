@@ -738,3 +738,20 @@ Automatic categories	Otomatik değişim kategorileri
 One of them at random each time	Her seferinde bunlardan biri rastgele
 None picked: the section the tab's switch is on	Hiçbiri seçili değil: sekmedeki anahtarın olduğu bölüm
 Hidden	Gizli
+Animations	Animasyonlar
+App windows	Pencereler
+From Windows	Windows'tan
+Closing windows	Pencere kapatma
+Animation when a minimized window returns from the dock	Simge durumundaki pencere rıhtımdan dönerken oynatılan animasyon
+Animation when an app window closes	Bir uygulama penceresi kapanırken oynatılan animasyon
+Animation when an app window minimizes to the dock	Bir uygulama penceresi rıhtıma küçültülürken oynatılan animasyon
+Animation when an app window opens	Bir uygulama penceresi açılırken oynatılan animasyon
+Minimizing windows	Pencereleri küçültme
+Opening windows	Pencereleri açma
+Restoring windows	Pencereleri geri yükleme
+Same as minimize	Küçültme ile aynı
+How fast window animations play	Pencere animasyonlarının hızı
+Super slow	Çok yavaş
+Slow	Yavaş
+Fast	Hızlı
+Super fast	Çok hızlı

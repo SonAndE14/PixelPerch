@@ -208,6 +208,8 @@ pub struct App {
     wifi: Option<WifiWatch>,
     /// Holds the volume keys so only the notch shows the volume popup.
     volume_keys: Option<VolumeKeys>,
+    /// Independent window animation listeners and playback host.
+    animations: crate::animations::Manager,
     /// Opened from the dock: stays open until this tick (ms) or until the
     /// pointer arrives, as it starts far from the island.
     held_until: Option<u64>,
@@ -508,6 +510,7 @@ impl App {
             bluetooth: None,
             wifi: None,
             volume_keys: None,
+            animations: crate::animations::Manager::default(),
             held_until: None,
             brightness: None,
             brightness_primed: false,
@@ -602,6 +605,9 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
+        if let Err(e) = self.animations.sync(&self.cfg.current.animations) {
+            log::debug(&e);
+        }
         self.update_daily();
         update::sync(self.cfg.current.general.updates, &self.tx);
         self.update_hotkeys();

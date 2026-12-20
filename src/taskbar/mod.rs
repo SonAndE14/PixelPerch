@@ -791,6 +791,7 @@ impl Host {
     /// Draws dock `i`; one that is tucked away is drawn when it comes out.
     pub(super) fn redraw(&mut self, i: usize) {
         if self.bars[i].hiding.place() != Place::Out {
+            self.publish_spots();
             return;
         }
         let scene = self.scene(i);
@@ -798,6 +799,31 @@ impl Host {
         if self.main_bar() == Some(i) {
             self.publish_tray_rects_for(Some(i));
         }
+        self.publish_spots();
+    }
+
+    /// Tells the genie where each app's button is, so a closing window bends
+    /// into its own icon.
+    fn publish_spots(&self) {
+        let mut spots = HashMap::new();
+        for (i, bar) in self.bars.iter().enumerate() {
+            if bar.hiding.place() != Place::Out {
+                continue;
+            }
+            let shown = bar.shown_tasks();
+            for (g, group) in self.bar_groups(i).iter().enumerate() {
+                let part = if g < shown { BarHit::Task(g) } else { BarHit::More };
+                let Some(rect) = bar.part_on_screen(part) else { continue };
+                for &w in &group.windows {
+                    // A window's own screen's dock knows best where it goes.
+                    let own = self.screens.get(&w).is_none_or(|s| *s == bar.monitor.id);
+                    if own || !spots.contains_key(&w) {
+                        spots.insert(w, rect);
+                    }
+                }
+            }
+        }
+        crate::animations::spots::set_dock(spots);
     }
 
     fn redraw_all(&mut self) {
@@ -1085,6 +1111,7 @@ impl Host {
             Some(l) => {
                 self.bars[i].lens = l;
                 self.bars[i].draw_lens(&self.dev, &self.text, &self.theme);
+                self.publish_spots();
             }
             None => unsafe {
                 let _ = KillTimer(Some(self.bars[i].hwnd), TIMER_LENS);
@@ -1418,6 +1445,7 @@ impl Drop for Host {
             SHELL_MSG.set(0);
         }
         self.bars.clear();
+        crate::animations::spots::clear_dock();
         self.keeper = None;
         self.tx.send(AppEvent::WorkArea);
         if self.mode == Mode::Real
