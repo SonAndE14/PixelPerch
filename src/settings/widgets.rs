@@ -324,12 +324,14 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
     let marked = tone.is_some();
     match tone {
         Some(t) => {
-            p.round_rect(r, R_CONTROL, Rgba(t.0, t.1, t.2, if look == Look::Pressed { 0x20 } else { 0x2C }));
+            p.round_rect(r, R_CONTROL, Rgba(t.0, t.1, t.2, if look == Look::Pressed { 0x30 } else { 0x40 }));
+            p.sheen(r, R_CONTROL, WHITE, 0x14);
             p.round_rect_stroke(r, R_CONTROL, 1.5, t);
         }
         None => {
-            p.round_rect(r, R_CONTROL, lit(0x0B, look));
-            p.round_rect_stroke(r, R_CONTROL, 1.0, faint(if look == Look::Idle { 0x10 } else { 0x20 }));
+            p.round_rect(r, R_CONTROL, lit(0x0A, look));
+            p.sheen(r, R_CONTROL, WHITE, 0x08);
+            p.round_rect_stroke(r, R_CONTROL, 1.0, faint(if look == Look::Idle { 0x14 } else { 0x24 }));
         }
     }
     // The check mark sits at the end of the last line, which leaves it room.
