@@ -367,8 +367,11 @@ pub struct MusicCfg {
     pub player: String,
     /// The buttons under the record show only the app icons, no names.
     pub icons_only: bool,
+<<<<<<< HEAD
     /// The time between the cover and the bars on the closed island (#57).
     pub clock: bool,
+=======
+>>>>>>> feat/music-launch-buttons
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the

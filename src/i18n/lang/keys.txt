@@ -385,7 +385,10 @@ On the closed island, between the cover and the bars
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
+<<<<<<< HEAD
 One of them at random each time
+=======
+>>>>>>> feat/music-launch-buttons
 Only icons on the buttons
 Only read: PixelPerch never changes your calendar.
 Only that screen's
