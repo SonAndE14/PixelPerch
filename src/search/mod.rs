@@ -232,6 +232,15 @@ fn local_page(lang: Lang, query: &str) -> Option<&'static str> {
         (Lang::Tr, "pil tasarrufu") => Some("Power and battery"),
         (Lang::Tr, "yazı boyutu") => Some("Text size"),
         (Lang::Tr, "saat dilimi") => Some("Date and time"),
+        (Lang::He, "הסרת תוכנה") => Some("Installed apps"),
+        (Lang::He, "רזולוציה") => Some("Display"),
+        (Lang::He, "מצב כהה") => Some("Colors"),
+        (Lang::He, "טפט") => Some("Background"),
+        (Lang::He, "פלט שמע") => Some("Sound"),
+        (Lang::He, "רשת אלחוטית") => Some("Wi-Fi"),
+        (Lang::He, "חיסכון בסוללה") => Some("Power and battery"),
+        (Lang::He, "גודל גופן") => Some("Text size"),
+        (Lang::He, "אזור זמן") => Some("Date and time"),
         _ => None,
     }
 }
@@ -362,6 +371,14 @@ mod tests {
         assert_eq!(page("program kaldır"), Target::Page("ms-settings:appsfeatures"));
         assert_eq!(page("ekran çözünürlüğü"), Target::Page("ms-settings:display"));
         assert_eq!(page("saat dilimi"), Target::Page("ms-settings:dateandtime"));
+    }
+
+    #[test]
+    fn he_phrases_open_the_expected_settings_pages() {
+        let page = |q| rank_in(&[], &[], q, Lang::He)[0].target.clone();
+        assert_eq!(page("הסרת תוכנה"), Target::Page("ms-settings:appsfeatures"));
+        assert_eq!(page("רזולוציה"), Target::Page("ms-settings:display"));
+        assert_eq!(page("אזור זמן"), Target::Page("ms-settings:dateandtime"));
     }
 
     #[test]

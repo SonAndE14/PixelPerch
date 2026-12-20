@@ -29,6 +29,8 @@ pub enum ControlAction {
     Volume(f32),
     /// One app's level: its program, 0..=1.
     AppVolume(String, f32),
+    /// Mute or unmute one app's audio session by its program key.
+    AppMute(String, bool),
     SpeakerMute(bool),
     OutputDevice(String),
     MicMute(bool),
@@ -124,6 +126,8 @@ pub fn coalesce(actions: Vec<ControlAction>) -> Vec<ControlAction> {
         );
         if let A::AppVolume(key, _) = &a {
             out.retain(|b| !matches!(b, A::AppVolume(k, _) if k == key));
+        } else if let A::AppMute(key, _) = &a {
+            out.retain(|b| !matches!(b, A::AppMute(k, _) if k == key));
         } else if matches!(a, A::Volume(_) | A::Brightness(_)) {
             out.retain(|b| !same(b));
         } else if switch && out.last().is_some_and(same) {
@@ -438,6 +442,7 @@ fn apply(d: &mut Devices, a: &ControlAction) -> Result<(), String> {
     match a {
         ControlAction::Volume(v) => win(audio()?.set_volume(*v)),
         ControlAction::AppVolume(key, v) => win(audio()?.set_app_volume(key, *v)),
+        ControlAction::AppMute(key, on) => win(audio()?.set_app_mute(key, *on)),
         ControlAction::SpeakerMute(m) => win(audio()?.set_speaker_mute(*m)),
         ControlAction::MicMute(m) => win(audio()?.set_mic_mute(*m)),
         ControlAction::OutputDevice(id) => match set_default_output(id) {
@@ -754,5 +759,14 @@ mod tests {
     fn only_the_newest_level_of_each_app_goes_out() {
         let a = |k: &str, v: f32| ControlAction::AppVolume(k.into(), v);
         assert_eq!(coalesce(vec![a("x", 0.1), a("y", 0.2), a("x", 0.3)]), vec![a("y", 0.2), a("x", 0.3)]);
+    }
+
+    #[test]
+    fn app_mute_coalesces_per_app_without_dropping_other_apps() {
+        let m = |k: &str, on: bool| ControlAction::AppMute(k.into(), on);
+        assert_eq!(
+            coalesce(vec![m("app_a", true), m("app_b", true), m("app_a", false)]),
+            vec![m("app_b", true), m("app_a", false)]
+        );
     }
 }

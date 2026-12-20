@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Permítelo
 Alt+Space	Alt+Espacio
 Always	Siempre
 Animation speed	Velocidad de animación
+Animation when a minimized window returns from the dock	Animación cuando una ventana minimizada vuelve del dock
+Animation when an app window closes	Animación al cerrar una ventana
+Animation when an app window minimizes to the dock	Animación al minimizar una ventana al dock
+Animation when an app window opens	Animación al abrir una ventana
+Animations	Animaciones
 Anime	Anime
 App	Aplicación
+App windows	Ventanas
 Appearance	Apariencia
 Apps listed in the Task Manager tab	Aplicaciones de la pestaña Administrador de tareas
 Apps on each screen	Aplicaciones en cada pantalla
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	Aplicaciones, configuración de W
 Area	Área
 Auto	Automático
 Auto-hide	Ocultar automáticamente
+Automatic sections	Secciones automáticas
 Background	Fondo
 Battery opens	La batería abre
 Behaviour	Comportamiento
@@ -46,6 +53,22 @@ Bluetooth is off	Bluetooth está desactivado
 Bottom	Inferior
 Brightness	Brillo
 Built-in screen	Pantalla integrada
+Choose folder	Elegir carpeta
+Closing windows	Cierre de ventanas
+Couldn't open the picture	No se pudo abrir la imagen
+Fast	Rápido
+From Windows	De Windows
+How fast window animations play	Qué tan rápido se reproducen las animaciones de ventanas
+Minimizing windows	Minimizado de ventanas
+No pictures in that folder	No hay imágenes en esa carpeta
+None picked: the section the tab's switch is on	Ninguna elegida: la sección en la que esté el interruptor de la pestaña
+None: the internet's sections only	Ninguna: solo las secciones de internet
+One of them at random each time	Una de ellas al azar cada vez
+Open folder	Abrir carpeta
+Opening windows	Apertura de ventanas
+Pictures folder	Carpeta de imágenes
+Restoring windows	Restauración de ventanas
+Same as minimize	Igual que al minimizar
 Screen {}	Pantalla {}
 Brightness can't be changed on this screen	No se puede cambiar el brillo de esta pantalla
 Busy	Ocupado
@@ -81,6 +104,7 @@ Close all windows	Cerrar todas las ventanas
 Close window	Cerrar ventana
 Closed corners	Esquinas (cerrada)
 Closed height	Alto (cerrada)
+Clock size	Tamaño del reloj
 Closed width	Ancho (cerrada)
 Closing…	Cerrando…
 Cloudy	Nublado
@@ -428,11 +452,13 @@ Show notch	Mostrar muesca
 Show notifications	Mostrar notificaciones
 Show tray icon	Mostrar icono de bandeja
 Showers	Chubascos
+Shown as one more section, beside the internet's	Se muestra como una sección más, junto a las de internet
 Shows when it's muted or in use; a click opens its settings	Aparece si el micrófono está silenciado o en uso. Haz clic para configurarlo
 Shrink to a thin line so it never covers tabs	Reducir a una línea fina para no tapar pestañas
 Side	Lado
 Sign-in options	Opciones de inicio de sesión
 Size	Tamaño
+Slow	Lento
 Snow	Nieve
 Solid when closed	Opaca al cerrarse
 Some files are still in use: {}	Algunos archivos siguen en uso: {}
@@ -451,6 +477,8 @@ Sticky keys aren't available	Las teclas especiales no están disponibles
 Stopped; the rest wasn't converted	Detenido; el resto no se convirtió
 Storage	Almacenamiento
 Sunset	Atardecer
+Super fast	Súper rápido
+Super slow	Súper lento
 Synced lyrics	Letras sincronizadas
 Tabs	Pestañas
 Task Manager	Administrador de tareas
@@ -540,6 +568,7 @@ Updated	Actualizado
 Updates	Actualizaciones
 Updates come from the Microsoft Store	Las actualizaciones llegan desde Microsoft Store
 Use PixelPerch's taskbar	Usar la barra de tareas de PixelPerch
+Use internet only	Usar solo internet
 VPN	VPN
 Version {}	Versión {}
 Violet	Violeta
@@ -557,6 +586,7 @@ Whatever you start shows up here	Lo que pongas aparece aquí
 When nothing is playing	Cuando no suena nada
 Where PixelPerch goes	Dónde se instala PixelPerch
 Where things are kept, and the version	Dónde se guardan las cosas y la versión
+Where your pictures are	Dónde están tus imágenes
 Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has, and their keys	Qué pestañas tiene la isla abierta y sus teclas
 While something plays	Mientras suena algo
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Dispositivos Bluetooth que se desconectan
 Frequent	Frecuentes
 Pinned	Anclados
 Tray icons	Iconos de bandeja
-1 min	1 min
-10 min	10 min
-30 min	30 min
-1 hour	1 hora
-6 hours	6 horas
-1 day	1 día
-No pictures in that folder	No hay imágenes en esa carpeta
-Couldn't open the picture	No se pudo abrir la imagen
-Change it by itself	Cambio automático
-Pictures folder	Carpeta de imágenes
-Shown as one more section, beside the internet's	Se muestra como una sección más, junto a las de internet
-Where your pictures are	Dónde están tus imágenes
-None: the internet's sections only	Ninguna: solo las secciones de internet
-Choose folder	Elegir carpeta
-Open folder	Abrir carpeta
-Use internet only	Usar solo internet
-How often, while the switch above is on	Cada cuánto, mientras el interruptor de arriba está activado
-Automatic categories	Categorías automáticas
-One of them at random each time	Una de ellas al azar cada vez
-None picked: the section the tab's switch is on	Ninguna elegida: la sección en la que esté el interruptor de la pestaña
 Hidden	Oculta
-Animations	Animaciones
-App windows	Ventanas
-From Windows	De Windows
-Closing windows	Cierre de ventanas
-Animation when a minimized window returns from the dock	Animación cuando una ventana minimizada vuelve del dock
-Animation when an app window closes	Animación al cerrar una ventana
-Animation when an app window minimizes to the dock	Animación al minimizar una ventana al dock
-Animation when an app window opens	Animación al abrir una ventana
-Minimizing windows	Minimizado de ventanas
-Opening windows	Apertura de ventanas
-Restoring windows	Restauración de ventanas
-Same as minimize	Igual que al minimizar
-How fast window animations play	Qué tan rápido se reproducen las animaciones de ventanas
-Super slow	Súper lento
-Slow	Lento
-Fast	Rápido
-Super fast	Súper rápido
+Centred	Centrado
+From the top	Arriba
+Icons on a side dock	Iconos en un dock lateral
+Start at the top and add below, or centred along the side	Empezar arriba y añadir debajo, o centrar a lo largo del lateral
+Player doesn't report progress	El reproductor no informa el progreso

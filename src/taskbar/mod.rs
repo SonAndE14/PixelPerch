@@ -153,7 +153,7 @@ fn mode_of(t: &TaskbarCfg) -> Option<Mode> {
 
 /// Whether a config change needs the bars re-created (rather than redrawn).
 fn same_bars(a: &TaskbarCfg, b: &TaskbarCfg) -> bool {
-    a.monitors == b.monitors && a.shape == b.shape && a.edge == b.edge && a.height_dip() == b.height_dip() && a.gap_dip() == b.gap_dip() && a.icon_scale() == b.icon_scale()
+    a.monitors == b.monitors && a.shape == b.shape && a.edge == b.edge && a.vertical_align == b.vertical_align && a.height_dip() == b.height_dip() && a.gap_dip() == b.gap_dip() && a.icon_scale() == b.icon_scale()
 }
 
 /// Work queued while the host was busy.
@@ -180,6 +180,7 @@ enum Deferred {
     Shell(usize, isize),
     /// A window was cloaked or uncloaked.
     Window(isize),
+    PeekClick(isize, u32, isize),
     /// A flyout asked to close (its raw HWND).
     Close(isize),
     /// An app added, changed or removed a tray icon.
@@ -363,6 +364,13 @@ fn run(job: Deferred) {
         Deferred::Sound(now) => slot.iter_mut().for_each(|h| h.refresh_sound(now)),
         Deferred::Shell(code, lp) => slot.iter_mut().for_each(|h| h.on_shell(code, lp)),
         Deferred::Window(w) => slot.iter_mut().for_each(|h| h.on_window(w)),
+        Deferred::PeekClick(w, msg, lp) => {
+            if let Some(h) = slot.as_mut()
+                && h.peek.as_ref().is_some_and(|p| p.hwnd.0 as isize == w)
+            {
+                h.on_peek(msg, LPARAM(lp));
+            }
+        }
         Deferred::Close(w) => slot.iter_mut().for_each(|h| h.on_close(w)),
         Deferred::Tray => slot.iter_mut().for_each(Host::on_tray_changed),
         Deferred::Explorer => slot.iter_mut().for_each(Host::check_explorer),
@@ -417,7 +425,7 @@ pub fn on_event(e: &AppEvent) {
             run(Deferred::Mic);
             run(Deferred::Sound(None));
         }
-        AppEvent::Volume { level, muted } => run(Deferred::Sound(Some((*level, *muted)))),
+        AppEvent::Volume { level, muted, .. } => run(Deferred::Sound(Some((*level, *muted)))),
         AppEvent::Notifications(all) => {
             // An app turned off in Windows gets no badge either.
             use crate::notifications::windows_settings::{Allowed, for_app};
@@ -785,7 +793,7 @@ impl Host {
             chevron,
             desktop: self.cfg.desktop,
             desktop_line: self.cfg.desktop_line,
-        }
+        }.with_tray(self.bar_has_tray(i))
     }
 
     /// Draws dock `i`; one that is tucked away is drawn when it comes out.

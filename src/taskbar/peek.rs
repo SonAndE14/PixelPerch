@@ -15,7 +15,7 @@ use windows::Win32::Graphics::Dwm::{
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, RegisterClassExW, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetWindowPos, WM_MOUSEACTIVATE, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP,
+    SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetWindowPos, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEACTIVATE, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_NOREDIRECTIONBITMAP,
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{BOOL, PCWSTR, Result, w};
@@ -160,6 +160,10 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     if msg == WM_MOUSEACTIVATE {
         return LRESULT(MA_NOACTIVATE as isize);
     }
+    if super::BUSY.get() && matches!(msg, WM_LBUTTONUP | WM_MBUTTONUP | WM_LBUTTONDOWN | WM_MBUTTONDOWN) {
+        super::run(super::Deferred::PeekClick(hwnd.0 as isize, msg, lp.0));
+        return LRESULT(0);
+    }
     if let Some(r) = super::route(hwnd, msg, wp, lp) {
         return r;
     }
@@ -178,6 +182,8 @@ pub struct Peek {
     pub rect: RectI,
     pub windows: Vec<isize>,
     pub hover: Option<PeekHit>,
+    pub pressed: Option<(PeekHit, bool)>,
+    pub failed_close: Option<usize>,
     pub tracking: bool,
     /// Looks in a row that found the pointer elsewhere.
     pub away: u32,
@@ -238,6 +244,8 @@ impl Peek {
             rect,
             windows: of.windows,
             hover: None,
+            pressed: None,
+            failed_close: None,
             tracking: false,
             away: 0,
             cards,
@@ -265,10 +273,10 @@ impl Peek {
     /// Draws the titles (one per window) and close buttons.
     pub fn draw(&self, dev: &RenderDevice, text: &TextCache, theme: &Theme, titles: &[(String, bool)]) {
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, self.scale, |p| {
-            for ((c, (title, front)), thumb) in self.cards.iter().zip(titles).zip(&self.thumbs) {
+            for (i, ((c, (title, front)), thumb)) in self.cards.iter().zip(titles).zip(&self.thumbs).enumerate() {
                 let st = TextStyle { size: TITLE, weight: if *front { 600 } else { 400 }, color: theme.text, align: Align::Left, ellipsis: true, ..TextStyle::default() };
-                p.text(if title.is_empty() { tr("Untitled window") } else { title }, c.title, &st);
-                p.icon(CLOSE_GLYPH, c.close, 10.0, theme.subtext);
+                p.text(if self.failed_close == Some(i) { tr("Windows refused the change") } else if title.is_empty() { tr("Untitled window") } else { title }, c.title, &st);
+                p.icon(CLOSE_GLYPH, c.close, 10.0, if self.hover == Some(PeekHit::Close(i)) { Rgba(255, 255, 255, 255) } else { theme.text });
                 if thumb.is_none() {
                     p.icon(APP_GLYPH, c.picture, 32.0, theme.subtext);
                 }
@@ -299,7 +307,7 @@ impl Peek {
         };
         let s = self.scale;
         let px = r.map(|r| RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s });
-        let c = Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA);
+        let c = if matches!(self.hover, Some(PeekHit::Close(_))) { Rgba(208, 42, 52, 240) } else { Rgba(theme.text.0, theme.text.1, theme.text.2, HOVER_ALPHA) };
         if let Err(e) = self.visual.set_highlight_now(px, CARD_RADIUS * s, c) {
             log::debug(&format!("taskbar preview hover failed: {e}"));
         }

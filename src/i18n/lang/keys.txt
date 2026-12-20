@@ -1,13 +1,7 @@
 +{} background
 +{} more
 0 min
-1 day
 1 event
-1 hour
-1 min
-10 min
-30 min
-6 hours
 7 days
 A note before events
 A thin strip at the end of the dock
@@ -48,7 +42,7 @@ Assistants
 Auto
 Auto-hide
 Automatic
-Automatic categories
+Automatic sections
 Background
 Battery opens
 Behaviour
@@ -71,8 +65,8 @@ Can't be read
 Cancel
 Caps Lock
 Cast
+Centred
 Change
-Change it by itself
 Changing…
 Check for updates
 Checking the link…
@@ -94,6 +88,7 @@ Clipboard history, screenshots and wallpapers
 Clipboard settings
 Clock
 Clock on the dock
+Clock size
 Clock while music plays
 Close
 Close after leaving
@@ -186,6 +181,7 @@ Found {} events in {} ✓
 Frequent
 From Windows
 From the section you switch "Daily" on for in the Wallpapers tab
+From the top
 Full over maximised windows
 Full width
 GPU
@@ -217,13 +213,13 @@ How fast window animations play
 How large the app icons are
 How long the pointer rests before it opens
 How long volume, caps lock… popups stay
-How often, while the switch above is on
 How quickly the island opens and closes
 How thick the dock is
 How thick the line is over maximised windows
 Icon size
 Icon zoom
 Icons grow under the pointer
+Icons on a side dock
 Images
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
@@ -437,6 +433,7 @@ PixelPerch isn't in that folder any more
 PixelPerch needs Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings
 PixelPerch's own dock
+Player doesn't report progress
 Player to follow
 Pop up when Windows' banners are off
 Popup time
@@ -524,6 +521,7 @@ Space
 Space between an island dock and the screen edge
 Speakers
 Start
+Start at the top and add below, or centred along the side
 Start button
 Start on the dock
 Start settings

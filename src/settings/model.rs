@@ -3,11 +3,10 @@
 
 use std::ops::Range;
 
-use crate::config::{AnimSpeed, Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, with_panel};
+use crate::config::{AnimSpeed, Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, SortBy, VerticalAlign, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
-use crate::wallpaper::every::Every;
 use crate::window::hotkeys::Hotkey;
 
 /// What to say about a tab besides its name.
@@ -245,6 +244,7 @@ pub fn pages() -> Vec<Page> {
                 ),
                 row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
                 row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
+                row(k!("Clock size"), "", slider("island", "clock_size", crate::config::CLOCK_SIZE_MIN, crate::config::CLOCK_SIZE_MAX, 5.0, "%", |c| c.island.clock_size)),
                 row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
                 row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
                 row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
@@ -330,6 +330,19 @@ pub fn pages() -> Vec<Page> {
                             BarEdge::Left => "left",
                             BarEdge::Right => "right",
                             BarEdge::Top => "top",
+                        },
+                    },
+                ),
+                row(
+                    k!("Icons on a side dock"),
+                    k!("Start at the top and add below, or centred along the side"),
+                    Control::Choice {
+                        table: "taskbar",
+                        key: "vertical_align",
+                        options: &[("centre", k!("Centred")), ("top", k!("From the top"))],
+                        get: |c| match c.taskbar.vertical_align {
+                            VerticalAlign::Top => "top",
+                            VerticalAlign::Centre => "centre",
                         },
                     },
                 ),
@@ -489,13 +502,8 @@ pub fn pages() -> Vec<Page> {
                     row(k!("Copy screenshots"), k!("Ready to paste; each one is saved in your Screenshots folder too"), toggle("screenshots", "copy", |c| c.screenshots.copy)),
                     row(k!("Preview files with Space"), k!("In Explorer and on the desktop; arrow keys go on, Space or Esc closes"), toggle("preview", "enabled", |c| c.preview.enabled)).apart(),
                     row(k!("New wallpaper every day"), k!("From the section you switch \"Daily\" on for in the Wallpapers tab"), toggle("wallpapers", "daily", |c| c.wallpapers.daily)),
-                    row(
-                        k!("Change it by itself"),
-                        k!("How often, while the switch above is on"),
-                        Control::Choice { table: "wallpapers", key: "every", options: &Every::CHOICES, get: |c| c.wallpapers.every.name() },
-                    ),
                     row(k!("Pictures folder"), k!("Shown as one more section, beside the internet's"), Control::WallpaperFolder),
-                    row(k!("Automatic categories"), "", Control::WallSections),
+                    row(k!("Automatic sections"), "", Control::WallSections),
                     row(
                         k!("Temperature"),
                         k!("For the weather in the Widgets tab"),
@@ -738,7 +746,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "width", "edge", "vertical_align", "autohide", "hide", "under", "monitors", "apps", "tray", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 
@@ -771,7 +779,7 @@ mod tests {
     fn rows_are_grouped_into_cards() {
         assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..9, 9..12]);
+        assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..10, 10..13]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);

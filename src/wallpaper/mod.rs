@@ -1,11 +1,10 @@
-//! The Wallpapers tab: sections of pictures that change now and then, cut to
+//! The Wallpapers tab: sections of pictures that change every day, cut to
 //! the screen's size; a click puts one on the desktop. The user's own
 //! wallpaper is copied first and stays one click away. Everything is kept in
 //! `data\wallpapers`.
 
 pub mod colours;
 pub mod desk;
-pub mod every;
 pub mod folder;
 pub mod panel;
 pub mod sources;
@@ -23,7 +22,6 @@ use crate::monitors;
 use crate::net::{self, Net};
 use crate::render::image::{decode_pixels, save_cut};
 use desk::Slot;
-use every::Every;
 use sources::{Picture, SECTIONS, Section, THUMB};
 
 /// One job at a time changes the desktop or deletes files.
@@ -86,8 +84,11 @@ struct Kept {
     daily: String,
     /// The section `daily` came from.
     daily_from: String,
-    /// When it was put up, in seconds since 1970.
-    last: u64,
+    /// The last picture put up for each section, so switching sections
+    /// continues where each one left off.
+    last_of: Vec<(String, String)>,
+    /// The day it was last put up (see `Day::number`).
+    day: i64,
 }
 
 /// A section's pictures as last fetched.
@@ -145,11 +146,6 @@ fn write_json<T: Serialize>(name: &str, v: &T) -> std::io::Result<()> {
 pub fn screen_size() -> (u32, u32) {
     let sizes = monitors::enumerate().into_iter().map(|m| (m.rect.width().max(1) as u32, m.rect.height().max(1) as u32));
     sizes.max_by_key(|(w, h)| u64::from(*w) * u64::from(*h)).unwrap_or((1920, 1080))
-}
-
-/// Now, in seconds since 1970, as `kept.json` remembers it.
-fn now_secs() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
 fn same_path(a: &Path, b: &Path) -> bool {
@@ -307,11 +303,10 @@ fn small_file(id: &str) -> PathBuf {
 pub fn look(tx: EventSender, section: Section, refresh: bool, folder: PathBuf) {
     net::spawn("wallpapers", move || {
         let local = section == Section::Folder;
-        let known: Listed = if local {
-            // The folder is read where it is, never kept.
-            Listed { day: Day::today().number(), pictures: folder::list(&folder) }
-        } else {
-            read_json(&list_file(section))
+        let local_entries = local.then(|| folder::list_with_paths(&folder, Some(folder::SHOWN_LIMIT)));
+        let known: Listed = match &local_entries {
+            Some(entries) => Listed { day: Day::today().number(), pictures: entries.iter().map(|(p, _)| p.clone()).collect() },
+            None => read_json(&list_file(section)),
         };
         send(&tx, News::Pictures(section, known.pictures.clone()));
         let kept: Kept = read_json("kept.json");
@@ -327,10 +322,18 @@ pub fn look(tx: EventSender, section: Section, refresh: bool, folder: PathBuf) {
         if let Some(path) = own {
             send_thumb(&tx, Pick::Yours, &path);
         }
-        for p in &known.pictures {
-            // Local pictures are read where they are; the others have a small card kept.
-            let path = if local { folder::path_of(&folder, &p.id).unwrap_or_default() } else { small_file(&p.id) };
-            send_thumb(&tx, Pick::Picture(p.id.clone()), &path);
+        match &local_entries {
+            // Local pictures are read where they are, using the paths already found.
+            Some(entries) => {
+                for (p, path) in entries {
+                    send_thumb(&tx, Pick::Picture(p.id.clone()), path);
+                }
+            }
+            None => {
+                for p in &known.pictures {
+                    send_thumb(&tx, Pick::Picture(p.id.clone()), &small_file(&p.id));
+                }
+            }
         }
         if refresh {
             send(&tx, News::Looked(section, look_for_new(&tx, section, &known, &folder)));
@@ -488,11 +491,11 @@ pub fn choose(tx: EventSender, pick: Pick, size: (u32, u32), folder: PathBuf) {
     });
 }
 
-/// Puts one of the pool's next pictures up when its time has come.
-pub fn daily(tx: EventSender, pool: Vec<Section>, size: (u32, u32), every: Every, folder: PathBuf) {
+/// Puts one of the pool's next pictures up, once a day.
+pub fn daily(tx: EventSender, pool: Vec<Section>, size: (u32, u32), folder: PathBuf) {
     net::spawn("wallpaper", move || {
         let _one = JOB.lock().unwrap_or_else(|e| e.into_inner());
-        let done = put_up_todays(&pool, size, every, &folder).inspect_err(|e| log::debug(e));
+        let done = put_up_todays(&pool, size, &folder).inspect_err(|e| log::debug(e));
         if done == Ok(true) {
             after_change(&tx);
         }
@@ -521,29 +524,44 @@ fn pick_section(pool: &[Section], last: &str, now: u64) -> Option<Section> {
     Some(pool[i])
 }
 
-fn put_up_todays(pool: &[Section], size: (u32, u32), every: Every, folder: &Path) -> Result<bool, String> {
-    if every == Every::Never {
-        return Ok(false);
+fn last_for<'a>(kept: &'a Kept, section: &str) -> &'a str {
+    if let Some((_, id)) = kept.last_of.iter().find(|(s, _)| s == section) {
+        return id;
     }
+    if kept.daily_from == section { &kept.daily } else { "" }
+}
+
+fn with_last(mut kept: Kept, section: &str, id: String) -> Kept {
+    if let Some(entry) = kept.last_of.iter_mut().find(|(s, _)| s == section) {
+        entry.1 = id;
+    } else {
+        kept.last_of.push((section.to_string(), id));
+    }
+    kept
+}
+
+fn put_up_todays(pool: &[Section], size: (u32, u32), folder: &Path) -> Result<bool, String> {
+    let today = Day::today().number();
     let kept = read_kept()?;
-    // Another section was picked: that one shows at once.
-    let other = !pool.iter().any(|s| s.name() == kept.daily_from);
-    if !other && now_secs().saturating_sub(kept.last) < every.secs() {
+    // Once a day: the timer asks again now and then, the day decides.
+    if kept.day == today {
         return Ok(false);
     }
-    let section = pick_section(pool, &kept.daily_from, now_secs()).ok_or(OFFLINE)?;
+    let section = pick_section(pool, &kept.daily_from, today as u64).ok_or(OFFLINE)?;
     let net = Net::new().map_err(|_| OFFLINE)?;
     let listed = todays(&net, section, size, folder)?;
-    let Some(id) = next_picture(&listed.pictures, &kept.daily) else {
+    let prev = last_for(&kept, section.name());
+    let Some(id) = next_picture(&listed.pictures, prev) else {
         return Err(OFFLINE.into());
     };
-    if id == kept.daily && !other {
-        // The only picture: nothing to change, but its time starts again.
-        write_json("kept.json", &Kept { last: now_secs(), ..kept }).map_err(|e| e.to_string())?;
+    if id == prev && kept.daily_from == section.name() && kept.daily == id {
+        // The only picture: nothing to change, but today is seen to.
+        write_json("kept.json", &Kept { day: today, ..kept }).map_err(|e| e.to_string())?;
         return Ok(false);
     }
     let kept = put_up(&net, &id, size, folder)?;
-    write_json("kept.json", &Kept { daily: id, daily_from: section.name().into(), last: now_secs(), ..kept }).map_err(|e| e.to_string())?;
+    let kept = with_last(kept, section.name(), id.clone());
+    write_json("kept.json", &Kept { daily: id, daily_from: section.name().into(), day: today, ..kept }).map_err(|e| e.to_string())?;
     Ok(true)
 }
 
@@ -642,6 +660,24 @@ mod tests {
         }
         assert_eq!(pick_section(&[Section::Calm], "calm", 7), Some(Section::Calm));
         assert_eq!(pick_section(&[], "", 7), None);
+    }
+
+    #[test]
+    fn each_section_remembers_its_last_picture() {
+        let calm: Vec<Picture> = ["a", "b", "c"].iter().map(|id| Picture { id: (*id).into(), title: String::new() }).collect();
+        let space: Vec<Picture> = ["x", "y"].iter().map(|id| Picture { id: (*id).into(), title: String::new() }).collect();
+        let kept = Kept::default();
+        // Calm shows "a", then Space shows "x".
+        let kept = with_last(kept, "calm", "a".into());
+        let kept = with_last(kept, "space", "x".into());
+        // Returning to Calm continues from "a" -> "b", not back to "a".
+        assert_eq!(next_picture(&calm, last_for(&kept, "calm")), Some("b".into()));
+        // Returning to Space continues from "x" -> "y".
+        assert_eq!(next_picture(&space, last_for(&kept, "space")), Some("y".into()));
+        // Updating Calm overwrites its previous entry without adding duplicates.
+        let kept = with_last(kept, "calm", "b".into());
+        assert_eq!(kept.last_of.len(), 2);
+        assert_eq!(next_picture(&calm, last_for(&kept, "calm")), Some("c".into()));
     }
 
     #[test]

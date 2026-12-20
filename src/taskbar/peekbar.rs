@@ -2,7 +2,7 @@
 
 use windows::Win32::Foundation::{LPARAM, LRESULT, POINT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent};
-use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, KillTimer, SetTimer, WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE};
+use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, KillTimer, SetTimer, WM_LBUTTONDOWN, WM_MBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONUP, WM_MOUSEMOVE};
 
 use super::bar::BarHit;
 use super::geometry::Side;
@@ -51,6 +51,16 @@ fn in_triangle(p: (i32, i32), a: (i32, i32), b: (i32, i32), c: (i32, i32)) -> bo
 fn pointer_in(r: RectI) -> bool {
     let mut p = POINT::default();
     unsafe { GetCursorPos(&mut p) }.is_ok() && r.contains(p.x, p.y)
+}
+
+/// A press dragged from a picture onto the X must not close it.
+fn click_action(pressed: Option<(PeekHit, bool)>, hit: Option<PeekHit>, middle: bool) -> Option<(usize, bool)> {
+    let hit = hit?;
+    if pressed != Some((hit, middle)) { return None; }
+    match hit {
+        PeekHit::Open(i) => Some((i, middle)),
+        PeekHit::Close(i) => Some((i, true)),
+    }
 }
 
 impl Host {
@@ -202,23 +212,42 @@ impl Host {
                 if hit != p.hover {
                     p.hover = hit;
                     p.show_hover(&theme);
+                    self.draw_peek(self.peek.as_ref()?);
                 }
             }
             WM_MOUSELEAVE => {
                 p.tracking = false;
                 p.hover = None;
+                p.pressed = None;
                 p.show_hover(&theme);
+                self.draw_peek(self.peek.as_ref()?);
             }
-            WM_LBUTTONUP | WM_MBUTTONUP => match p.hit(x, y) {
-                Some(PeekHit::Open(k)) if msg == WM_LBUTTONUP => {
+            WM_LBUTTONDOWN | WM_MBUTTONDOWN => {
+                p.pressed = p.hit(x, y).map(|hit| (hit, msg == WM_MBUTTONDOWN));
+            }
+            WM_LBUTTONUP | WM_MBUTTONUP => {
+                let hit = p.hit(x, y);
+                let middle = msg == WM_MBUTTONUP;
+                if let Some((k, close)) = click_action(p.pressed.take(), hit, middle) {
                     let h = p.windows[k];
-                    self.close_peek();
-                    winwatch::activate(h);
+                    if close {
+                        match winwatch::request_close(h) {
+                            Ok(()) => {
+                                if p.windows.len() == 1 { self.close_peek(); }
+                            }
+                            Err(e) => {
+                                log::debug(&format!("taskbar close request failed: {e}"));
+                                p.failed_close = Some(k);
+                                self.draw_peek(self.peek.as_ref()?);
+                            }
+                        }
+                        self.look_again();
+                    } else {
+                        self.close_peek();
+                        winwatch::activate(h);
+                    }
                 }
-                // The middle button closes a window, as in Windows.
-                Some(PeekHit::Open(k) | PeekHit::Close(k)) => winwatch::close(p.windows[k]),
-                None => {}
-            },
+            }
             _ => return None,
         }
         Some(LRESULT(0))
@@ -228,6 +257,43 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_complete_click_on_the_same_card_can_close_it() {
+        let x = PeekHit::Close(1);
+        let image = PeekHit::Open(1);
+        assert_eq!(click_action(Some((x, false)), Some(x), false), Some((1, true)));
+        assert_eq!(click_action(Some((image, true)), Some(image), true), Some((1, true)));
+        assert_eq!(click_action(Some((image, false)), Some(image), false), Some((1, false)));
+        assert_eq!(click_action(Some((image, false)), Some(x), false), None);
+        assert_eq!(click_action(Some((x, false)), Some(PeekHit::Close(0)), false), None);
+        assert_eq!(click_action(None, Some(x), false), None);
+    }
+
+    #[test]
+    #[ignore = "creates one hidden test window"]
+    fn close_at_150_percent_reaches_only_the_test_window() {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, DispatchMessageW, IsWindow, MSG, PM_REMOVE,
+            PeekMessageW, SC_CLOSE, WM_SYSCOMMAND, WS_EX_NOACTIVATE, WS_POPUP,
+        };
+        use windows::core::w;
+        // Hidden, owned by this test thread. Never send input to the desktop.
+        let (cards, _) = peek::cards(1, false);
+        let hit = peek::hit(&cards, 309.0 / 1.5, 30.0 / 1.5);
+        assert_eq!(click_action(hit.map(|h| (h, false)), hit, false), Some((0, true)));
+        unsafe {
+            let hwnd = CreateWindowExW(WS_EX_NOACTIVATE, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 8, 8, None, None, None, None).unwrap();
+            winwatch::request_close(hwnd.0 as isize).unwrap();
+            let mut m = MSG::default();
+            assert!(PeekMessageW(&mut m, Some(hwnd), WM_SYSCOMMAND, WM_SYSCOMMAND, PM_REMOVE).as_bool());
+            assert_eq!(m.wParam.0, SC_CLOSE as usize);
+            DispatchMessageW(&m);
+            let open = IsWindow(Some(hwnd)).as_bool();
+            if open { let _ = DestroyWindow(hwnd); }
+            assert!(!open);
+        }
+    }
 
     /// Previews above a bottom dock: from x 400 to 800, their bottom at y 900.
     const ABOVE: RectI = RectI { left: 400, top: 600, right: 800, bottom: 900 };

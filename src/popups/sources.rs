@@ -41,12 +41,51 @@ use crate::log;
 
 // ---------------------------------------------------------------- audio
 
+#[derive(Default)]
+struct DuckTrack {
+    last: Option<(f32, bool)>,
+    ducked_from: Option<(f32, bool)>,
+}
+
+impl DuckTrack {
+    /// Decides whether a render volume notification should raise the island HUD.
+    /// Programmatic ducking while Ctrl+Win (voice input) is held — and its
+    /// matching restore after release — still update the icon/controls silently.
+    fn should_popup(&mut self, level: f32, muted: bool, chord_down: bool, chord_recent: bool, vol_key: bool) -> bool {
+        let prev = self.last.replace((level, muted));
+        if vol_key {
+            self.ducked_from = None;
+            return true;
+        }
+        if chord_down {
+            if self.ducked_from.is_none() {
+                self.ducked_from = prev;
+            }
+            return false;
+        }
+        if let Some((orig_level, orig_muted)) = self.ducked_from {
+            let restored = (level - orig_level).abs() <= 0.02 && muted == orig_muted;
+            if restored || chord_recent {
+                if restored {
+                    self.ducked_from = None;
+                }
+                return false;
+            }
+            self.ducked_from = None;
+        } else if chord_recent {
+            return false;
+        }
+        true
+    }
+}
+
 #[implement(IAudioEndpointVolumeCallback)]
 struct VolumeCallback {
     tx: EventSender,
     capture: bool,
     /// Last mute state seen (-1 = unknown) so the mic reports changes only.
     last_muted: AtomicI8,
+    duck: Mutex<DuckTrack>,
 }
 
 impl IAudioEndpointVolumeCallback_Impl for VolumeCallback_Impl {
@@ -60,7 +99,16 @@ impl IAudioEndpointVolumeCallback_Impl for VolumeCallback_Impl {
                 self.tx.send(AppEvent::MicMuted(muted));
             }
         } else {
-            self.tx.send(AppEvent::Volume { level: d.fMasterVolume, muted });
+            let popup = self.duck.lock().map_or(true, |mut t| {
+                t.should_popup(
+                    d.fMasterVolume,
+                    muted,
+                    super::volume_keys::ctrl_win_down(),
+                    super::volume_keys::voice_chord_recent(),
+                    super::volume_keys::recent_volume_key(),
+                )
+            });
+            self.tx.send(AppEvent::Volume { level: d.fMasterVolume, muted, popup });
         }
         Ok(())
     }
@@ -139,8 +187,15 @@ impl AudioWatch {
             let device = self.enumerator.GetDefaultAudioEndpoint(flow, eConsole).ok()?;
             let endpoint: IAudioEndpointVolume = device.Activate(CLSCTX_ALL, None).ok()?;
             let muted = endpoint.GetMute().map(|m| m.as_bool() as i8).unwrap_or(-1);
-            let callback: IAudioEndpointVolumeCallback =
-                VolumeCallback { tx: self.tx.clone(), capture, last_muted: AtomicI8::new(muted) }.into();
+            let init_level = endpoint.GetMasterVolumeLevelScalar().ok();
+            let init_last = init_level.map(|l| (l, muted == 1));
+            let callback: IAudioEndpointVolumeCallback = VolumeCallback {
+                tx: self.tx.clone(),
+                capture,
+                last_muted: AtomicI8::new(muted),
+                duck: Mutex::new(DuckTrack { last: init_last, ducked_from: None }),
+            }
+            .into();
             if let Err(e) = endpoint.RegisterControlChangeNotify(&callback) {
                 log::debug(&format!("volume notify failed: {e}"));
                 return None;
@@ -443,5 +498,18 @@ mod wifi_tests {
         // Windows hides the name when Location is off for apps.
         assert_eq!(wifi_reading(true, None, "Wi-Fi"), Some("Wi-Fi".to_string()));
         assert_eq!(wifi_reading(true, Some(String::new()), "Wi-Fi"), Some("Wi-Fi".to_string()));
+    }
+
+    #[test]
+    fn ducking_while_voice_chord_is_held_suppresses_popup_and_its_restore() {
+        let mut d = DuckTrack { last: Some((0.60, false)), ducked_from: None };
+        // Programmatic duck while Ctrl+Win is held stays silent.
+        assert!(!d.should_popup(0.15, false, true, true, false));
+        // Matching restore after releasing Ctrl+Win stays silent too.
+        assert!(!d.should_popup(0.60, false, false, false, false));
+        // Subsequent normal user volume change raises the popup again.
+        assert!(d.should_popup(0.70, false, false, false, false));
+        // Hardware volume keys always raise the popup even during chord.
+        assert!(d.should_popup(0.72, false, true, true, true));
     }
 }

@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Permita em
 Alt+Space	Alt+Espaço
 Always	Sempre
 Animation speed	Velocidade da animação
+Animation when a minimized window returns from the dock	Animação quando uma janela minimizada volta do dock
+Animation when an app window closes	Animação ao fechar uma janela
+Animation when an app window minimizes to the dock	Animação ao minimizar uma janela para o dock
+Animation when an app window opens	Animação ao abrir uma janela
+Animations	Animações
 Anime	Anime
 App	Aplicativo
+App windows	Janelas
 Appearance	Aparência
 Apps listed in the Task Manager tab	Aplicativos listados na guia Gerenciador de Tarefas
 Apps on each screen	Aplicativos em cada tela
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	Aplicativos, configurações do W
 Area	Área
 Auto	Automático
 Auto-hide	Ocultar automaticamente
+Automatic sections	Seções automáticas
 Background	Tela de fundo
 Battery opens	A bateria abre
 Behaviour	Comportamento
@@ -46,6 +53,22 @@ Bluetooth is off	O Bluetooth está desativado
 Bottom	Inferior
 Brightness	Brilho
 Built-in screen	Tela integrada
+Choose folder	Escolher pasta
+Closing windows	Fechamento de janelas
+Couldn't open the picture	Não foi possível abrir a imagem
+Fast	Rápido
+From Windows	Do Windows
+How fast window animations play	Velocidade das animações das janelas
+Minimizing windows	Minimização de janelas
+No pictures in that folder	Nenhuma imagem nessa pasta
+None picked: the section the tab's switch is on	Nenhuma escolhida: a seção em que o interruptor da guia estiver
+None: the internet's sections only	Nenhuma: só as seções da internet
+One of them at random each time	Uma delas ao acaso a cada vez
+Open folder	Abrir pasta
+Opening windows	Abertura de janelas
+Pictures folder	Pasta de imagens
+Restoring windows	Restauração de janelas
+Same as minimize	Igual ao minimizar
 Screen {}	Tela {}
 Brightness can't be changed on this screen	Não é possível mudar o brilho desta tela
 Busy	Ocupado
@@ -81,6 +104,7 @@ Close all windows	Fechar todas as janelas
 Close window	Fechar janela
 Closed corners	Cantos (fechada)
 Closed height	Altura (fechada)
+Clock size	Tamanho do relógio
 Closed width	Largura (fechada)
 Closing…	Fechando…
 Cloudy	Nublado
@@ -428,11 +452,13 @@ Show notch	Mostrar notch
 Show notifications	Mostrar notificações
 Show tray icon	Mostrar ícone da bandeja
 Showers	Pancadas de chuva
+Shown as one more section, beside the internet's	Aparece como mais uma seção, ao lado das da internet
 Shows when it's muted or in use; a click opens its settings	Aparece se o microfone estiver em uso ou sem som. Clique para abrir as configurações dele
 Shrink to a thin line so it never covers tabs	Encolher para uma linha fina e nunca cobrir abas
 Side	Lado
 Sign-in options	Opções de entrada
 Size	Tamanho
+Slow	Lento
 Snow	Neve
 Solid when closed	Opaca quando fechada
 Some files are still in use: {}	Alguns arquivos ainda estão em uso: {}
@@ -451,6 +477,8 @@ Sticky keys aren't available	Teclas de aderência não disponíveis
 Stopped; the rest wasn't converted	Parado; o resto não foi convertido
 Storage	Armazenamento
 Sunset	Pôr do sol
+Super fast	Super rápido
+Super slow	Super lento
 Synced lyrics	Letras sincronizadas
 Tabs	Guias
 Task Manager	Gerenciador de Tarefas
@@ -540,6 +568,7 @@ Updated	Atualizado
 Updates	Atualizações
 Updates come from the Microsoft Store	As atualizações vêm da Microsoft Store
 Use PixelPerch's taskbar	Usar a barra de tarefas do PixelPerch
+Use internet only	Usar só a internet
 VPN	VPN
 Version {}	Versão {}
 Violet	Violeta
@@ -557,6 +586,7 @@ Whatever you start shows up here	O que você tocar aparece aqui
 When nothing is playing	Quando nada está tocando
 Where PixelPerch goes	Onde o PixelPerch fica
 Where things are kept, and the version	Onde as coisas ficam guardadas e a versão
+Where your pictures are	Onde estão suas imagens
 Which monitor shows the island	Qual monitor mostra a ilha
 Which tabs the open island has, and their keys	Quais guias a ilha aberta tem e suas teclas
 While something plays	Enquanto algo toca
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
 Frequent	Frequentes
 Pinned	Fixados
 Tray icons	Ícones da bandeja
-1 min	1 min
-10 min	10 min
-30 min	30 min
-1 hour	1 hora
-6 hours	6 horas
-1 day	1 dia
-No pictures in that folder	Nenhuma imagem nessa pasta
-Couldn't open the picture	Não foi possível abrir a imagem
-Change it by itself	Troque sozinho
-Pictures folder	Pasta de imagens
-Shown as one more section, beside the internet's	Aparece como mais uma seção, ao lado das da internet
-Where your pictures are	Onde estão suas imagens
-None: the internet's sections only	Nenhuma: só as seções da internet
-Choose folder	Escolher pasta
-Open folder	Abrir pasta
-Use internet only	Usar só a internet
-How often, while the switch above is on	Com que frequência, enquanto o interruptor acima estiver ligado
-Automatic categories	Categorias automáticas
-One of them at random each time	Uma delas ao acaso a cada vez
-None picked: the section the tab's switch is on	Nenhuma escolhida: a seção em que o interruptor da guia estiver
 Hidden	Oculta
-Animations	Animações
-App windows	Janelas
-From Windows	Do Windows
-Closing windows	Fechamento de janelas
-Animation when a minimized window returns from the dock	Animação quando uma janela minimizada volta do dock
-Animation when an app window closes	Animação ao fechar uma janela
-Animation when an app window minimizes to the dock	Animação ao minimizar uma janela para o dock
-Animation when an app window opens	Animação ao abrir uma janela
-Minimizing windows	Minimização de janelas
-Opening windows	Abertura de janelas
-Restoring windows	Restauração de janelas
-Same as minimize	Igual ao minimizar
-How fast window animations play	Velocidade das animações das janelas
-Super slow	Super lento
-Slow	Lento
-Fast	Rápido
-Super fast	Super rápido
+Centred	Centralizado
+From the top	No topo
+Icons on a side dock	Ícones em um dock lateral
+Start at the top and add below, or centred along the side	Começar no topo e adicionar embaixo, ou centralizar ao longo da lateral
+Player doesn't report progress	O player não informa o progresso

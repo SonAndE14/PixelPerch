@@ -14,7 +14,6 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Deserializer};
 
-use crate::wallpaper::every::Every;
 use crate::wallpaper::sources::Section;
 use crate::window::hotkeys::Hotkey;
 
@@ -168,6 +167,19 @@ pub struct IslandCfg {
     /// Windows keeps a strip at the top free for the island, so maximised
     /// and snapped windows stop below it (#28).
     pub reserve: bool,
+    /// Size of the closed idle clock, in percent (`100..=150`) (#62).
+    pub clock_size: f32,
+}
+
+/// Bounds for `[island] clock_size` (percent).
+pub const CLOCK_SIZE_MIN: f32 = 100.0;
+pub const CLOCK_SIZE_MAX: f32 = 150.0;
+
+impl IslandCfg {
+    /// Scale factor for the closed idle clock pill (`1.0..=1.5`).
+    pub fn clock_scale(&self) -> f32 {
+        self.clock_size.clamp(CLOCK_SIZE_MIN, CLOCK_SIZE_MAX) / 100.0
+    }
 }
 
 impl Default for IslandCfg {
@@ -193,6 +205,7 @@ impl Default for IslandCfg {
             music_line: false,
             music_title: false,
             reserve: false,
+            clock_size: CLOCK_SIZE_MIN,
         }
     }
 }
@@ -425,6 +438,17 @@ impl Default for NotificationsCfg {
     }
 }
 
+/// Where a dock down a side starts its icons (its length is the same).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum VerticalAlign {
+    /// Centred along the side, as a floating dock is.
+    #[default]
+    Centre,
+    /// From the top: new apps are added below the last one.
+    Top,
+}
+
 /// Which monitors get a taskbar (or its tray icons).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -586,6 +610,8 @@ pub struct TaskbarCfg {
     pub zoom: bool,
     /// How fast it moves.
     pub speed: BarSpeed,
+    /// On a dock down a side: start its icons at the top or centre them.
+    pub vertical_align: VerticalAlign,
     /// A thin strip at the end that shows the desktop.
     pub desktop: bool,
     /// The short line on that strip; it lights up under the pointer either way.
@@ -648,6 +674,7 @@ impl Default for TaskbarCfg {
             badges: true,
             zoom: true,
             speed: BarSpeed::Normal,
+            vertical_align: VerticalAlign::Centre,
             desktop: false,
             desktop_line: true,
             search: true,
@@ -839,8 +866,6 @@ impl AnimationsCfg {
 pub struct WallpapersCfg {
     /// Put a new picture on the desktop by itself.
     pub daily: bool,
-    /// How often it changes while that is on.
-    pub every: Every,
     /// The section of the Wallpapers tab it comes from.
     pub from: Section,
     /// The sections picked in Settings, any of them at random; none for
@@ -853,13 +878,8 @@ pub struct WallpapersCfg {
 impl WallpapersCfg {
     /// Where a new picture comes from by itself, if the tab's switch is on.
     pub fn section(&self) -> Option<Section> {
-        (self.daily && self.every != Every::Never).then_some(self.from)
-    }
-
-    /// Whether pictures change by themselves: a section picked (in
-    /// Settings, or by the tab's switch) and a time that isn't "never".
-    pub fn auto(&self) -> bool {
-        self.every != Every::Never && !self.pool().is_empty()
+        let folder = self.from != Section::Folder || !self.folder.trim().is_empty();
+        (self.daily && folder).then_some(self.from)
     }
 
     /// The sections that change by themselves: those picked in Settings,
@@ -1292,6 +1312,12 @@ speed = \"quick\"
     }
 
     #[test]
+    fn taskbar_vertical_align_defaults_to_centre_and_parses_top() {
+        assert_eq!(parse("").unwrap().taskbar.vertical_align, VerticalAlign::Centre);
+        assert_eq!(parse("[taskbar]\nvertical_align = \"top\"\n").unwrap().taskbar.vertical_align, VerticalAlign::Top);
+    }
+
+    #[test]
     fn taskbar_tray_defaults_to_primary_and_parses_all() {
         assert_eq!(parse("").unwrap().taskbar.tray, BarMonitors::Primary);
         assert_eq!(parse("[taskbar]\ntray = \"all\"\n").unwrap().taskbar.tray, BarMonitors::All);
@@ -1384,28 +1410,40 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     }
 
     #[test]
+    fn clock_size_defaults_to_100_and_clamps_to_100_150() {
+        let def = parse("").unwrap().island;
+        assert_eq!(def.clock_size, 100.0);
+        assert_eq!(def.clock_scale(), 1.0);
+        assert_eq!(parse("[island]\nclock_size = 135").unwrap().island.clock_scale(), 1.35);
+        assert_eq!(parse("[island]\nclock_size = 50").unwrap().island.clock_scale(), 1.0);
+        assert_eq!(parse("[island]\nclock_size = 250").unwrap().island.clock_scale(), 1.5);
+    }
+
+    #[test]
+    fn the_folder_section_waits_for_a_folder() {
+        let mut c = parse("[wallpapers]\ndaily = true\nfrom = \"folder\"").unwrap();
+        assert!(c.wallpapers.section().is_none());
+        c.wallpapers.folder = r"C:\Pictures".into();
+        assert_eq!(c.wallpapers.section(), Some(Section::Folder));
+    }
+
+    #[test]
     fn the_wallpaper_pool_is_the_picked_sections_or_the_tabs_one() {
         let mut c = Config::default();
-        assert!(!c.wallpapers.auto());
+        assert!(c.wallpapers.pool().is_empty());
         c.wallpapers.daily = true;
         assert_eq!(c.wallpapers.pool(), vec![c.wallpapers.from]);
-        assert!(c.wallpapers.auto());
         c.wallpapers.sections = vec![Section::Anime, Section::Space];
         // The switch's section is part of it too, once.
         assert_eq!(c.wallpapers.pool(), vec![Section::Anime, Section::Space, c.wallpapers.from]);
         // The list goes on by itself with the tab's switch off...
         c.wallpapers.daily = false;
         assert_eq!(c.wallpapers.pool(), vec![Section::Anime, Section::Space]);
-        assert!(c.wallpapers.auto());
-        // ...but never while the time is "never".
-        c.wallpapers.every = Every::Never;
-        assert!(!c.wallpapers.auto());
         // The folder's section waits for a folder.
-        c.wallpapers.every = Every::Hour1;
         c.wallpapers.sections = vec![Section::Folder];
-        assert!(!c.wallpapers.auto());
+        assert!(c.wallpapers.pool().is_empty());
         c.wallpapers.folder = r"C:\Pictures".into();
-        assert!(c.wallpapers.auto());
+        assert_eq!(c.wallpapers.pool(), vec![Section::Folder]);
     }
 
     #[test]
@@ -1420,12 +1458,5 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
         assert_eq!(c.wallpapers.selected(), vec![Section::Anime, Section::Space]);
         c.wallpapers.daily = false;
         assert_eq!(c.wallpapers.selected(), vec![Section::Anime]);
-    }
-
-    #[test]
-    fn a_config_with_the_old_wallpaper_keys_still_reads() {
-        let c = parse("[wallpapers]\ndaily = true\nfrom = \"space\"").unwrap();
-        assert!(c.wallpapers.daily && c.wallpapers.from == Section::Space);
-        assert_eq!(c.wallpapers.every, Every::Day1);
     }
 }

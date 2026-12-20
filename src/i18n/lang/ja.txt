@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Windows �
 Alt+Space	Alt+Space
 Always	常に
 Animation speed	アニメーションの速度
+Animation when a minimized window returns from the dock	最小化されたウィンドウがドックから戻るときのアニメーション
+Animation when an app window closes	アプリウィンドウを閉じるときのアニメーション
+Animation when an app window minimizes to the dock	アプリウィンドウをドックに最小化するときのアニメーション
+Animation when an app window opens	アプリウィンドウを開くときのアニメーション
+Animations	アニメーション
 Anime	アニメ
 App	アプリ
+App windows	ウィンドウ
 Appearance	外観
 Apps listed in the Task Manager tab	タスク マネージャー タブに表示するアプリの数
 Apps on each screen	各画面のアプリ
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	アプリ、Windows の設定、�
 Area	範囲
 Auto	自動
 Auto-hide	自動的に隠す
+Automatic sections	自動変更のセクション
 Background	背景
 Battery opens	バッテリーのクリックで開く
 Behaviour	動作
@@ -46,6 +53,22 @@ Bluetooth is off	Bluetooth はオフです
 Bottom	下
 Brightness	明るさ
 Built-in screen	内蔵ディスプレイ
+Choose folder	フォルダーを選ぶ
+Closing windows	ウィンドウを閉じる
+Couldn't open the picture	画像を開けませんでした
+Fast	速い
+From Windows	Windows のまま
+How fast window animations play	ウィンドウアニメーションの再生速度
+Minimizing windows	ウィンドウを最小化
+No pictures in that folder	そのフォルダーに画像はありません
+None picked: the section the tab's switch is on	未選択：タブのスイッチがあるカテゴリ
+None: the internet's sections only	なし：インターネットのカテゴリのみ
+One of them at random each time	毎回その中からランダムに
+Open folder	フォルダーを開く
+Opening windows	ウィンドウを開く
+Pictures folder	画像フォルダー
+Restoring windows	ウィンドウを復元
+Same as minimize	最小化と同じ
 Screen {}	ディスプレイ {}
 Brightness can't be changed on this screen	この画面では明るさを変更できません
 Busy	予定あり
@@ -81,6 +104,7 @@ Close all windows	すべてのウィンドウを閉じる
 Close window	ウィンドウを閉じる
 Closed corners	閉じたときの角
 Closed height	閉じたときの高さ
+Clock size	時計のサイズ
 Closed width	閉じたときの幅
 Closing…	閉じています…
 Cloudy	くもり
@@ -428,11 +452,13 @@ Show notch	ノッチを表示
 Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
 Showers	にわか雨
+Shown as one more section, beside the internet's	インターネットのカテゴリと並ぶ、もう一つのカテゴリとして表示
 Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
 Sign-in options	サインイン オプション
 Size	サイズ
+Slow	遅い
 Snow	雪
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
@@ -451,6 +477,8 @@ Sticky keys aren't available	固定キーは利用できません
 Stopped; the rest wasn't converted	停止しました。残りは変換されていません
 Storage	ストレージ
 Sunset	サンセット
+Super fast	とても速い
+Super slow	とても遅い
 Synced lyrics	同期歌詞
 Tabs	タブ
 Task Manager	タスク マネージャー
@@ -540,6 +568,7 @@ Updated	更新しました
 Updates	更新
 Updates come from the Microsoft Store	更新は Microsoft Store から配信されます
 Use PixelPerch's taskbar	PixelPerch のタスクバーを使う
+Use internet only	インターネットのみ使う
 VPN	VPN
 Version {}	バージョン {}
 Violet	バイオレット
@@ -557,6 +586,7 @@ Whatever you start shows up here	起動したものがここに表示されま�
 When nothing is playing	何も再生していないとき
 Where PixelPerch goes	PixelPerch のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
+Where your pictures are	画像のある場所
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has, and their keys	開いたアイランドのタブとそのキー
 While something plays	再生中
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Frequent	よく使う
 Pinned	ピン留め済み
 Tray icons	トレイアイコン
-1 min	1分
-10 min	10分
-30 min	30分
-1 hour	1時間
-6 hours	6時間
-1 day	1日
-No pictures in that folder	そのフォルダーに画像はありません
-Couldn't open the picture	画像を開けませんでした
-Change it by itself	自動で変える
-Pictures folder	画像フォルダー
-Shown as one more section, beside the internet's	インターネットのカテゴリと並ぶ、もう一つのカテゴリとして表示
-Where your pictures are	画像のある場所
-None: the internet's sections only	なし：インターネットのカテゴリのみ
-Choose folder	フォルダーを選ぶ
-Open folder	フォルダーを開く
-Use internet only	インターネットのみ使う
-How often, while the switch above is on	上のスイッチがオンの間の間隔
-Automatic categories	自動変更のカテゴリ
-One of them at random each time	毎回その中からランダムに
-None picked: the section the tab's switch is on	未選択：タブのスイッチがあるカテゴリ
 Hidden	非表示
-Animations	アニメーション
-App windows	ウィンドウ
-From Windows	Windows のまま
-Closing windows	ウィンドウを閉じる
-Animation when a minimized window returns from the dock	最小化されたウィンドウがドックから戻るときのアニメーション
-Animation when an app window closes	アプリウィンドウを閉じるときのアニメーション
-Animation when an app window minimizes to the dock	アプリウィンドウをドックに最小化するときのアニメーション
-Animation when an app window opens	アプリウィンドウを開くときのアニメーション
-Minimizing windows	ウィンドウを最小化
-Opening windows	ウィンドウを開く
-Restoring windows	ウィンドウを復元
-Same as minimize	最小化と同じ
-How fast window animations play	ウィンドウアニメーションの再生速度
-Super slow	とても遅い
-Slow	遅い
-Fast	速い
-Super fast	とても速い
+Centred	中央
+From the top	上から
+Icons on a side dock	サイドのDockのアイコン
+Start at the top and add below, or centred along the side	上から並べて下に追加、またはサイドに沿って中央に配置
+Player doesn't report progress	プレーヤーが再生位置を報告していません

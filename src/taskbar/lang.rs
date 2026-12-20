@@ -1,6 +1,8 @@
 //! The keyboard language on the dock (#21). It shows only when there is
 //! more than one to switch between; a click lists them to pick from.
 
+use std::collections::HashSet;
+
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::Globalization::{GetLocaleInfoEx, LCIDToLocaleName, LOCALE_SISO639LANGNAME2, LOCALE_SISO3166CTRYNAME, LOCALE_SLOCALIZEDDISPLAYNAME};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
@@ -44,14 +46,30 @@ pub fn label(lang: &str, region: &str) -> Option<LangLabel> {
     (!lang.is_empty()).then(|| LangLabel { lang, region: region.trim().to_uppercase() })
 }
 
-/// Shown when switched on and there is another language to switch to.
+/// Shown when switched on and there is another layout to switch to.
 pub fn worth_showing(on: bool, layouts: usize) -> bool {
     on && layouts > 1
 }
 
 /// How many keyboard layouts are installed.
 pub fn layouts() -> usize {
-    unsafe { GetKeyboardLayoutList(None) }.max(0) as usize
+    installed_hkls().len()
+}
+
+/// Windows can repeat a handle (#237). Its low word alone identifies only the language.
+fn dedupe_hkls(mut hkls: Vec<isize>) -> Vec<isize> {
+    let mut seen = HashSet::new();
+    hkls.retain(|hkl| seen.insert(*hkl));
+    hkls
+}
+
+fn installed_hkls() -> Vec<isize> {
+    // SAFETY: size the buffer for the full list, including repeats.
+    let count = unsafe { GetKeyboardLayoutList(None) }.max(0) as usize;
+    let mut all = vec![HKL::default(); count];
+    let n = unsafe { GetKeyboardLayoutList(Some(&mut all)) }.max(0) as usize;
+    all.truncate(n);
+    dedupe_hkls(all.into_iter().map(|h| h.0 as isize).collect())
 }
 
 /// The layout typed in the window in front (all windows by default).
@@ -67,13 +85,8 @@ pub fn current() -> Option<LangLabel> {
 
 /// Every installed layout, in Windows' order.
 pub fn installed() -> Vec<Layout> {
-    let mut all = vec![HKL::default(); layouts()];
-    // SAFETY: the buffer is as long as Windows said.
-    let n = unsafe { GetKeyboardLayoutList(Some(&mut all)) }.max(0) as usize;
-    all.truncate(n);
-    let rows = all
+    let rows = installed_hkls()
         .into_iter()
-        .map(|h| h.0 as isize)
         .map(|hkl| (hkl, locale_info(hkl, LOCALE_SLOCALIZEDDISPLAYNAME).unwrap_or_else(|| format!("{:04X}", hkl & 0xFFFF))))
         .collect();
     distinct(rows, keyboard_name)
@@ -81,17 +94,35 @@ pub fn installed() -> Vec<Layout> {
 
 /// The layouts with their names; layouts sharing a language name also say
 /// their keyboard (`keyboard`), as Windows' own switcher does (#60).
-fn distinct(rows: Vec<(isize, String)>, keyboard: impl Fn(isize) -> Option<String>) -> Vec<Layout> {
-    let shared = |name: &str| rows.iter().filter(|(_, n)| n == name).count() > 1;
-    rows.iter()
-        .map(|(hkl, name)| {
-            let name = match shared(name).then(|| keyboard(*hkl)).flatten() {
-                Some(k) => format!("{name} \u{b7} {k}"),
-                None => name.clone(),
+fn distinct(mut rows: Vec<(isize, String)>, keyboard: impl Fn(isize) -> Option<String>) -> Vec<Layout> {
+    let mut seen = HashSet::new();
+    rows.retain(|(hkl, _)| seen.insert(*hkl));
+
+    let shared = shared_names(&rows);
+    for ((hkl, name), shared) in rows.iter_mut().zip(shared) {
+        if shared && let Some(k) = keyboard(*hkl) {
+            *name = format!("{name} \u{b7} {k}");
+        }
+    }
+
+    // Keyboard names can be missing or the same for different layouts.
+    let collisions = shared_names(&rows);
+    rows.into_iter()
+        .zip(collisions)
+        .map(|((hkl, name), collides)| {
+            let name = if collides {
+                format!("{name} \u{b7} {:04X}", (hkl as usize >> 16) & 0xFFFF)
+            } else {
+                name
             };
-            Layout { hkl: *hkl, name }
+            Layout { hkl, name }
         })
         .collect()
+}
+
+/// Check all names before changing any of them.
+fn shared_names(rows: &[(isize, String)]) -> Vec<bool> {
+    rows.iter().map(|(hkl, name)| rows.iter().any(|(other, n)| other != hkl && n == name)).collect()
 }
 
 /// Where a layout's keyboard is described, under Windows' keyboard layouts.
@@ -221,17 +252,20 @@ fn locale_info(hkl: isize, what: u32) -> Option<String> {
 mod tests {
     use super::*;
 
+    const US: isize = 0x0409_0409;
+    const DVORAK: isize = 0xF002_0409u32 as i32 as isize;
+
     /// Live check (run with --ignored): every installed layout's keyboard
     /// is named. Prints counts only.
     #[test]
     #[ignore]
     fn live_lang_names_every_keyboard() {
-        let mut all = vec![HKL::default(); layouts()];
-        let n = unsafe { GetKeyboardLayoutList(Some(&mut all)) }.max(0) as usize;
-        let named = all[..n].iter().filter(|h| keyboard_name(h.0 as isize).is_some()).count();
+        let all = installed_hkls();
+        let n = all.len();
+        let named = all.iter().filter(|&&hkl| keyboard_name(hkl).is_some()).count();
         // The US keyboard and a Dvorak variant are on every Windows.
-        let us = keyboard_name(0x0409_0409).is_some();
-        let dvorak = keyboard_name(0xF002_0409u32 as i32 as isize).is_some();
+        let us = keyboard_name(US).is_some();
+        let dvorak = keyboard_name(DVORAK).is_some();
         println!("layouts {n} named {named} us {us} dvorak {dvorak}");
         assert!(us && dvorak);
     }
@@ -245,17 +279,54 @@ mod tests {
     }
 
     #[test]
+    fn each_layout_is_kept_once_in_the_order_it_first_appears() {
+        assert_eq!(dedupe_hkls(vec![US, US]), [US]);
+        assert_eq!(dedupe_hkls(vec![DVORAK, US, DVORAK, US]), [DVORAK, US]);
+        let rows = vec![(US, "English".into()), (2, "Arabic".into()), (US, "English".into()), (2, "Other".into())];
+        let all = distinct(rows, |_| panic!("one layout per language"));
+        assert_eq!(all, [Layout { hkl: US, name: "English".into() }, Layout { hkl: 2, name: "Arabic".into() }]);
+    }
+
+    #[test]
+    fn us_and_dvorak_keep_their_keyboard_names_even_with_the_same_language_id() {
+        let rows = vec![(US, "English".into()), (DVORAK, "English".into())];
+        let all = distinct(rows, |hkl| Some(if hkl == US { "US" } else { "Dvorak" }.into()));
+        assert_eq!(all, [
+            Layout { hkl: US, name: "English · US".into() },
+            Layout { hkl: DVORAK, name: "English · Dvorak".into() },
+        ]);
+    }
+
+    #[test]
     fn layouts_sharing_a_language_are_told_apart_by_their_keyboard() {
         // #60: two English (United States) and two Arabic (Tunisia) layouts.
         let rows = vec![(1, "English (United States)".to_string()), (2, "Arabic (Tunisia)".into()), (3, "English (United States)".into()), (4, "Arabic (Tunisia)".into())];
         let keyboard = |h: isize| Some(["US", "Arabic (101)", "French", "French"][h as usize - 1].to_string());
         let names: Vec<String> = distinct(rows, keyboard).into_iter().map(|l| l.name).collect();
         assert_eq!(names, ["English (United States) · US", "Arabic (Tunisia) · Arabic (101)", "English (United States) · French", "Arabic (Tunisia) · French"]);
-        // One layout per language: just the language, and no keyboard looked up.
+    }
+
+    #[test]
+    fn one_layout_per_language_needs_no_keyboard_lookup() {
         let one = distinct(vec![(1, "English (United States)".to_string()), (2, "Arabic (Tunisia)".into())], |_| panic!("not needed"));
         assert_eq!(one.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), ["English (United States)", "Arabic (Tunisia)"]);
-        // No keyboard name found: the language alone.
-        assert_eq!(distinct(vec![(1, "X".to_string()), (2, "X".into())], |_| None)[0].name, "X");
+    }
+
+    #[test]
+    fn missing_keyboard_names_are_told_apart_by_the_high_word() {
+        let rows = vec![(DVORAK, "English".into()), (US, "English".into())];
+        let all = distinct(rows, |_| None);
+        assert_eq!(all[0].name, "English · F002");
+        assert_eq!(all[1].name, "English · 0409");
+    }
+
+    #[test]
+    fn only_names_that_still_match_get_the_high_word() {
+        let rows = vec![(US, "English".into()), (0x040C_0409, "English".into()), (DVORAK, "English".into())];
+        let all = distinct(rows, |hkl| Some(if hkl == 0x040C_0409 { "French" } else { "Standard" }.into()));
+        assert_eq!(all[0].name, "English · Standard · 0409");
+        assert_eq!(all[1].name, "English · French");
+        assert_eq!(all[2].name, "English · Standard · F002");
     }
 
     #[test]
@@ -280,9 +351,10 @@ mod tests {
     }
 
     #[test]
-    fn it_shows_only_with_more_than_one_language_to_switch_between() {
+    fn it_shows_only_with_more_than_one_layout_to_switch_between() {
         assert!(!worth_showing(true, 0));
         assert!(!worth_showing(true, 1));
+        assert!(!worth_showing(true, dedupe_hkls(vec![US, US]).len()));
         assert!(worth_showing(true, 2));
         assert!(!worth_showing(false, 3));
     }

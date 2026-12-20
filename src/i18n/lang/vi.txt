@@ -25,8 +25,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Cho phép 
 Alt+Space	Alt+Space
 Always	Luôn luôn
 Animation speed	Tốc độ hoạt ảnh
+Animation when a minimized window returns from the dock	Hiệu ứng khi cửa sổ thu nhỏ quay lại từ thanh dock
+Animation when an app window closes	Hiệu ứng khi đóng cửa sổ ứng dụng
+Animation when an app window minimizes to the dock	Hiệu ứng khi thu nhỏ cửa sổ ứng dụng vào dock
+Animation when an app window opens	Hiệu ứng khi mở cửa sổ ứng dụng
+Animations	Hoạt ảnh
 Anime	Anime
 App	Ứng dụng
+App windows	Cửa sổ
 Appearance	Giao diện
 Apps listed in the Task Manager tab	Ứng dụng hiển thị trong tab Trình quản lý tác vụ
 Apps on each screen	Ứng dụng trên mỗi màn hình
@@ -34,6 +40,7 @@ Apps, Windows settings and your files, by name	Ứng dụng, cài đặt Windows
 Area	Vùng
 Auto	Tự động
 Auto-hide	Tự động ẩn
+Automatic sections	Mục tự đổi
 Background	Nền
 Battery opens	Nhấp vào pin để mở
 Behaviour	Hành vi
@@ -45,6 +52,22 @@ Bluetooth is off	Bluetooth đang tắt
 Bottom	Dưới
 Brightness	Độ sáng
 Built-in screen	Màn hình tích hợp
+Choose folder	Chọn thư mục
+Closing windows	Đóng cửa sổ
+Couldn't open the picture	Không mở được hình
+Fast	Nhanh
+From Windows	Từ Windows
+How fast window animations play	Tốc độ phát hiệu ứng cửa sổ
+Minimizing windows	Thu nhỏ cửa sổ
+No pictures in that folder	Không có hình nào trong thư mục đó
+None picked: the section the tab's switch is on	Không chọn: mục đang bật công tắc trong tab
+None: the internet's sections only	Không có: chỉ các mục trên internet
+One of them at random each time	Mỗi lần ngẫu nhiên một trong số đó
+Open folder	Mở thư mục
+Opening windows	Mở cửa sổ
+Pictures folder	Thư mục hình
+Restoring windows	Khôi phục cửa sổ
+Same as minimize	Giống khi thu nhỏ
 Screen {}	Màn hình {}
 Brightness can't be changed on this screen	Không thể đổi độ sáng trên màn hình này
 Busy	Bận
@@ -81,6 +104,7 @@ Close all windows	Đóng tất cả cửa sổ
 Close window	Đóng cửa sổ
 Closed corners	Góc khi đóng
 Closed height	Chiều cao khi đóng
+Clock size	Kích thước đồng hồ
 Closed width	Chiều rộng khi đóng
 Closing…	Đang đóng…
 Cloudy	Nhiều mây
@@ -430,11 +454,13 @@ Show notch	Hiện notch
 Show notifications	Hiện thông báo
 Show tray icon	Hiện biểu tượng khay hệ thống
 Showers	Mưa rào
+Shown as one more section, beside the internet's	Hiện như một mục nữa, bên cạnh các mục trên internet
 Shows when it's muted or in use; a click opens its settings	Hiện khi micrô bị tắt tiếng hoặc đang được dùng. Nhấp để mở cài đặt micrô
 Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side	Cạnh
 Sign-in options	Tùy chọn đăng nhập
 Size	Kích thước
+Slow	Chậm
 Snow	Tuyết
 Solid when closed	Không trong suốt khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
@@ -453,6 +479,8 @@ Sticky keys aren't available	Phím cố định không khả dụng
 Stopped; the rest wasn't converted	Đã dừng; phần còn lại chưa được chuyển đổi
 Storage	Lưu trữ
 Sunset	Hoàng hôn
+Super fast	Rất nhanh
+Super slow	Rất chậm
 Synced lyrics	Lời bài hát đồng bộ
 Tabs	Tab
 Task Manager	Trình quản lý tác vụ
@@ -480,6 +508,8 @@ That time is over	Thời điểm đó đã qua
 The closed island stays a thin line; hover it to see the music	Island khi đóng chỉ là một đường mỏng; di chuột vào để xem nhạc
 Song title on the closed island	Tên bài hát trên đảo khi đóng
 Themes without an accent of their own use it, and follow when it changes	Giao diện không có màu nhấn riêng sẽ dùng màu này và đổi theo khi nó thay đổi
+Use internet only	Chỉ dùng internet
+Where your pictures are	Nơi chứa hình của bạn
 Wider while music plays, with the title and artist beside the cover	Rộng hơn khi phát nhạc, có tên bài và nghệ sĩ cạnh ảnh bìa
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
 Frequent	Thường dùng
 Pinned	Đã ghim
 Tray icons	Biểu tượng khay hệ thống
-1 min	1 phút
-10 min	10 phút
-30 min	30 phút
-1 hour	1 giờ
-6 hours	6 giờ
-1 day	1 ngày
-No pictures in that folder	Không có hình nào trong thư mục đó
-Couldn't open the picture	Không mở được hình
-Change it by itself	Tự đổi
-Pictures folder	Thư mục hình
-Shown as one more section, beside the internet's	Hiện như một mục nữa, bên cạnh các mục trên internet
-Where your pictures are	Nơi chứa hình của bạn
-None: the internet's sections only	Không có: chỉ các mục trên internet
-Choose folder	Chọn thư mục
-Open folder	Mở thư mục
-Use internet only	Chỉ dùng internet
-How often, while the switch above is on	Bao lâu một lần, khi công tắc ở trên đang bật
-Automatic categories	Danh mục tự đổi
-One of them at random each time	Mỗi lần ngẫu nhiên một trong số đó
-None picked: the section the tab's switch is on	Không chọn: mục đang bật công tắc trong tab
 Hidden	Ẩn
-Animations	Hoạt ảnh
-App windows	Cửa sổ
-From Windows	Từ Windows
-Closing windows	Đóng cửa sổ
-Animation when a minimized window returns from the dock	Hiệu ứng khi cửa sổ thu nhỏ quay lại từ thanh dock
-Animation when an app window closes	Hiệu ứng khi đóng cửa sổ ứng dụng
-Animation when an app window minimizes to the dock	Hiệu ứng khi thu nhỏ cửa sổ ứng dụng vào dock
-Animation when an app window opens	Hiệu ứng khi mở cửa sổ ứng dụng
-Minimizing windows	Thu nhỏ cửa sổ
-Opening windows	Mở cửa sổ
-Restoring windows	Khôi phục cửa sổ
-Same as minimize	Giống khi thu nhỏ
-How fast window animations play	Tốc độ phát hiệu ứng cửa sổ
-Super slow	Rất chậm
-Slow	Chậm
-Fast	Nhanh
-Super fast	Rất nhanh
+Centred	Căn giữa
+From the top	Từ trên xuống
+Icons on a side dock	Biểu tượng trên dock cạnh
+Start at the top and add below, or centred along the side	Bắt đầu từ trên và thêm xuống dưới, hoặc căn giữa dọc theo cạnh
+Player doesn't report progress	Trình phát không báo cáo tiến độ

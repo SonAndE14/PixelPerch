@@ -27,8 +27,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Windows Ay
 Alt+Space	Alt+Space
 Always	Her zaman
 Animation speed	Animasyon hızı
+Animation when a minimized window returns from the dock	Simge durumundaki pencere rıhtımdan dönerken oynatılan animasyon
+Animation when an app window closes	Bir uygulama penceresi kapanırken oynatılan animasyon
+Animation when an app window minimizes to the dock	Bir uygulama penceresi rıhtıma küçültülürken oynatılan animasyon
+Animation when an app window opens	Bir uygulama penceresi açılırken oynatılan animasyon
+Animations	Animasyonlar
 Anime	Anime
 App	Uygulama
+App windows	Pencereler
 Appearance	Görünüm
 Apps listed in the Task Manager tab	Görev Yöneticisi sekmesinde listelenen uygulamalar
 Apps on each screen	Her ekrandaki uygulamalar
@@ -36,6 +42,7 @@ Apps, Windows settings and your files, by name	Uygulamalar, Windows ayarları ve
 Area	Alan
 Auto	Otomatik
 Auto-hide	Otomatik gizle
+Automatic sections	Otomatik değişim bölümleri
 Background	Arka plan
 Battery opens	Pil simgesi şunu açar
 Behaviour	Davranış
@@ -47,6 +54,22 @@ Bluetooth is off	Bluetooth kapalı
 Bottom	Alt
 Brightness	Parlaklık
 Built-in screen	Dahili ekran
+Choose folder	Klasör seç
+Closing windows	Pencere kapatma
+Couldn't open the picture	Resim açılamadı
+Fast	Hızlı
+From Windows	Windows'tan
+How fast window animations play	Pencere animasyonlarının hızı
+Minimizing windows	Pencereleri küçültme
+No pictures in that folder	O klasörde resim yok
+None picked: the section the tab's switch is on	Hiçbiri seçili değil: sekmedeki anahtarın olduğu bölüm
+None: the internet's sections only	Yok: yalnızca internet bölümleri
+One of them at random each time	Her seferinde bunlardan biri rastgele
+Open folder	Klasörü aç
+Opening windows	Pencereleri açma
+Pictures folder	Resim klasörü
+Restoring windows	Pencereleri geri yükleme
+Same as minimize	Küçültme ile aynı
 Screen {}	Ekran {}
 Brightness can't be changed on this screen	Bu ekranda parlaklık değiştirilemez
 Busy	Meşgul
@@ -83,6 +106,7 @@ Close all windows	Tüm pencereleri kapat
 Close window	Pencereyi kapat
 Closed corners	Köşeler (kapalı)
 Closed height	Yükseklik (kapalı)
+Clock size	Saat boyutu
 Closed width	Genişlik (kapalı)
 Closing…	Kapatılıyor…
 Cloudy	Bulutlu
@@ -448,12 +472,14 @@ Show notch	Çentiği göster
 Show notifications	Bildirimleri göster
 Show tray icon	Tepsi simgesini göster
 Showers	Sağanak
+Shown as one more section, beside the internet's	İnternet bölümlerinin yanında bir bölüm daha olarak gösterilir
 Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
 Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
 Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
 Side	Kenar
 Sign-in options	Oturum açma seçenekleri
 Size	Boyut
+Slow	Yavaş
 Snow	Kar
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
@@ -473,6 +499,8 @@ Sticky keys aren't available	Yapışkan Tuşlar kullanılamıyor
 Stopped; the rest wasn't converted	Durduruldu; kalanlar dönüştürülmedi
 Storage	Depolama
 Sunset	Gün batımı
+Super fast	Çok hızlı
+Super slow	Çok yavaş
 Synced lyrics	Eşitlenmiş şarkı sözleri
 Tabs	Sekmeler
 Task Manager	Görev Yöneticisi
@@ -501,6 +529,8 @@ The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde vey
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
 Song title on the closed island	Kapalı adada şarkı adı
 Themes without an accent of their own use it, and follow when it changes	Kendi vurgusu olmayan temalar bunu kullanır ve değişince onu izler
+Use internet only	Yalnızca interneti kullan
+Where your pictures are	Resimlerinizin olduğu yer
 Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The last ones show here	Son ekran görüntüleri burada görünür
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğ
 Frequent	Sık kullanılanlar
 Pinned	Sabitlenenler
 Tray icons	Tepsi simgeleri
-1 min	1 dk
-10 min	10 dk
-30 min	30 dk
-1 hour	1 saat
-6 hours	6 saat
-1 day	1 gün
-No pictures in that folder	O klasörde resim yok
-Couldn't open the picture	Resim açılamadı
-Change it by itself	Kendi kendine değişsin
-Pictures folder	Resim klasörü
-Shown as one more section, beside the internet's	İnternet bölümlerinin yanında bir bölüm daha olarak gösterilir
-Where your pictures are	Resimlerinizin olduğu yer
-None: the internet's sections only	Yok: yalnızca internet bölümleri
-Choose folder	Klasör seç
-Open folder	Klasörü aç
-Use internet only	Yalnızca interneti kullan
-How often, while the switch above is on	Üstteki anahtar açıkken ne sıklıkta
-Automatic categories	Otomatik değişim kategorileri
-One of them at random each time	Her seferinde bunlardan biri rastgele
-None picked: the section the tab's switch is on	Hiçbiri seçili değil: sekmedeki anahtarın olduğu bölüm
 Hidden	Gizli
-Animations	Animasyonlar
-App windows	Pencereler
-From Windows	Windows'tan
-Closing windows	Pencere kapatma
-Animation when a minimized window returns from the dock	Simge durumundaki pencere rıhtımdan dönerken oynatılan animasyon
-Animation when an app window closes	Bir uygulama penceresi kapanırken oynatılan animasyon
-Animation when an app window minimizes to the dock	Bir uygulama penceresi rıhtıma küçültülürken oynatılan animasyon
-Animation when an app window opens	Bir uygulama penceresi açılırken oynatılan animasyon
-Minimizing windows	Pencereleri küçültme
-Opening windows	Pencereleri açma
-Restoring windows	Pencereleri geri yükleme
-Same as minimize	Küçültme ile aynı
-How fast window animations play	Pencere animasyonlarının hızı
-Super slow	Çok yavaş
-Slow	Yavaş
-Fast	Hızlı
-Super fast	Çok hızlı
+Centred	Ortada
+From the top	Üstte
+Icons on a side dock	Dikey dock'ta simgeler
+Start at the top and add below, or centred along the side	Üstten başlar, yenileri altına eklenir; ya da kenarın ortasında durur
+Player doesn't report progress	Oynatıcı ilerleme bilgisi bildirmiyor

@@ -100,7 +100,19 @@ pub const SLIM_H_MAX: f32 = 12.0;
 pub fn island_size_dip(cfg: &IslandCfg, size: SizeClass) -> (f32, f32) {
     match size {
         SizeClass::Slim => (cfg.slim_w, cfg.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX)),
-        SizeClass::Idle => ((IDLE_WIDTH + 2.0 * shoulder_dip(cfg, size)).min(cfg.collapsed_w), IDLE_HEIGHT.min(cfg.collapsed_h)),
+        SizeClass::Idle => {
+            let scale = cfg.clock_scale();
+            let shoulders = 2.0 * shoulder_dip(cfg, size);
+            if scale <= 1.0 {
+                ((IDLE_WIDTH + shoulders).min(cfg.collapsed_w), IDLE_HEIGHT.min(cfg.collapsed_h))
+            } else {
+                // Scaled idle clock (#62) is allowed to grow past the default collapsed size,
+                // while staying within the open island's bounds.
+                let w = (IDLE_WIDTH * scale + shoulders).min(cfg.expanded_w.max(OPEN_WIDTH_MIN));
+                let h = (IDLE_HEIGHT * scale).min(cfg.expanded_h);
+                (w, h)
+            }
+        }
         SizeClass::Collapsed => (cfg.collapsed_w, cfg.collapsed_h),
         SizeClass::Music => ((cfg.collapsed_w + MUSIC_TITLE_W).min(cfg.expanded_w.max(OPEN_WIDTH_MIN)), cfg.collapsed_h),
         SizeClass::Level | SizeClass::Popup => {
@@ -251,6 +263,28 @@ mod tests {
         assert_eq!(island_size_dip(&IslandCfg::default(), SizeClass::Idle), (172.0, 30.0));
         let small = IslandCfg { collapsed_w: 140.0, collapsed_h: 26.0, ..floating };
         assert_eq!(island_size_dip(&small, SizeClass::Idle), (140.0, 26.0));
+    }
+
+    #[test]
+    fn clock_size_scales_the_idle_island_and_clamps_out_of_range_values() {
+        let base = IslandCfg { shape: Shape::Floating, ..IslandCfg::default() };
+        // Default 100% and values below 100% clamp to 1.0 and keep default identity.
+        assert_eq!(IslandCfg { clock_size: 50.0, ..base.clone() }.clock_scale(), 1.0);
+        assert_eq!(island_size_dip(&IslandCfg { clock_size: 50.0, ..base.clone() }, SizeClass::Idle), (148.0, 30.0));
+        // 125% and 150% grow past default collapsed_w/collapsed_h without clipping.
+        let s125 = IslandCfg { clock_size: 125.0, ..base.clone() };
+        assert_eq!(island_size_dip(&s125, SizeClass::Idle), (185.0, 37.5));
+        assert!(island_size_dip(&s125, SizeClass::Idle).1 > s125.collapsed_h);
+        let s150 = IslandCfg { clock_size: 150.0, ..base.clone() };
+        assert_eq!(island_size_dip(&s150, SizeClass::Idle), (222.0, 45.0));
+        assert!(island_size_dip(&s150, SizeClass::Idle).0 > s150.collapsed_w);
+        assert!(island_size_dip(&s150, SizeClass::Idle).1 > s150.collapsed_h);
+        // Values above 150% clamp to 1.5.
+        assert_eq!(IslandCfg { clock_size: 250.0, ..base.clone() }.clock_scale(), 1.5);
+        assert_eq!(island_size_dip(&IslandCfg { clock_size: 250.0, ..base }, SizeClass::Idle), (222.0, 45.0));
+        // Hanging shape keeps both shoulders on top of the scaled body.
+        let hang150 = IslandCfg { shape: Shape::Hanging, clock_size: 150.0, ..IslandCfg::default() };
+        assert_eq!(island_size_dip(&hang150, SizeClass::Idle), (222.0 + 2.0 * SHOULDER_DIP, 45.0));
     }
 
     #[test]

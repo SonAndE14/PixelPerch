@@ -7,7 +7,6 @@ use std::path::PathBuf;
 use windows::Win32::Graphics::Direct2D::ID2D1Bitmap1;
 use windows::Win32::System::SystemInformation::GetTickCount64;
 
-use super::every::Every;
 use super::sources::{Picture, SECTIONS, Section};
 use crate::i18n::tr;
 use super::{News, Pick, choose, daily, look, screen_size};
@@ -297,18 +296,15 @@ impl WallPanel {
     fn see_to_daily(&mut self, ctx: &Ctx) {
         self.selected = ctx.cfg.wallpapers.selected();
         let w = &ctx.cfg.wallpapers;
-        if !w.auto() {
-            return;
-        }
-        self.start_daily(ctx.tx.clone(), w.pool(), w.every, PathBuf::from(&w.folder));
+        self.start_daily(ctx.tx.clone(), w.pool(), PathBuf::from(&w.folder));
     }
 
-    fn start_daily(&mut self, tx: EventSender, pool: Vec<Section>, every: Every, folder: PathBuf) {
+    fn start_daily(&mut self, tx: EventSender, pool: Vec<Section>, folder: PathBuf) {
         if self.daily_running {
             return;
         }
         self.daily_running = true;
-        daily(tx, pool, screen_size(), every, folder);
+        daily(tx, pool, screen_size(), folder);
     }
 
     /// The switch: this section changes by itself, or doesn't. It edits the
@@ -324,18 +320,12 @@ impl WallPanel {
         // The tab's order, so the file reads the same however they were picked.
         let list: Vec<Section> = SECTIONS.iter().map(|(s, ..)| *s).filter(|s| list.contains(s)).collect();
         let names: Vec<String> = list.iter().map(|s| s.name().to_string()).collect();
-        // On again after "never": a time to start from.
-        let every = if on && ctx.cfg.wallpapers.every == Every::Never { Every::Day1 } else { ctx.cfg.wallpapers.every };
-        let saved = save_keys("wallpapers", &[
-            ("sections", &toml_array(&names)),
-            ("daily", "false"),
-            ("every", &format!("\"{}\"", every.name())),
-        ]);
+        let saved = save_keys("wallpapers", &[("sections", &toml_array(&names)), ("daily", "false")]);
         match saved {
             Ok(c) => {
                 self.selected = c.wallpapers.selected();
-                if c.wallpapers.auto() {
-                    self.start_daily(ctx.tx.clone(), c.wallpapers.pool(), c.wallpapers.every, PathBuf::from(&c.wallpapers.folder));
+                if !c.wallpapers.pool().is_empty() {
+                    self.start_daily(ctx.tx.clone(), c.wallpapers.pool(), PathBuf::from(&c.wallpapers.folder));
                 }
             }
             Err(e) => self.trouble = Some(e),
@@ -547,6 +537,7 @@ mod tests {
         assert!(!stale(Some((0, 7, false)), RETRY_MS - 1, 7) && stale(Some((0, 7, false)), RETRY_MS, 7));
         assert!(stale(Some((0, 7, true)), 1, 8));
     }
+
 
     #[test]
     #[ignore = "a picture for the README"]

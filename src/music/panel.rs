@@ -571,12 +571,20 @@ impl Panel for MusicPanel {
                 drag: true,
             });
         }
-        let shown_ms = (frac.clamp(0.0, 1.0) as f64 * duration as f64) as u64;
         let times = RectF { x: area.x, y: seek_y + 9.0, w: area.w, h: 18.0 };
         let mono = TextStyle { size: 12.5, weight: 600, color: theme.subtext, mono: true, ..TextStyle::default() };
-        p.text(&fmt_time(shown_ms), times, &mono);
-        let rem = format!("-{}", fmt_time(left_ms(duration, shown_ms)));
-        p.text(&rem, times, &TextStyle { align: Align::Right, ..mono });
+        if duration > 0 {
+            let shown_ms = (frac.clamp(0.0, 1.0) as f64 * duration as f64) as u64;
+            p.text(&fmt_time(shown_ms), times, &mono);
+            let rem = format!("-{}", fmt_time(left_ms(duration, shown_ms)));
+            p.text(&rem, times, &TextStyle { align: Align::Right, ..mono });
+        } else {
+            let left = if pos > 0 { fmt_time(pos) } else { "--:--".into() };
+            p.text(&left, times, &mono);
+            p.text("--:--", times, &TextStyle { align: Align::Right, ..mono });
+            let hint = TextStyle { size: 11.5, color: theme.subtext, align: Align::Center, ..TextStyle::default() };
+            p.text(tr("Player doesn't report progress"), times, &hint);
+        }
 
         if let Some((cur, next)) = lyric {
             let y = times.y + 24.0;
@@ -659,7 +667,7 @@ impl Panel for MusicPanel {
                 self.refresh_volume();
                 true
             }
-            AppEvent::Volume { level, muted } => {
+            AppEvent::Volume { level, muted, .. } => {
                 // The master volume moved; the row shows the player's own
                 // level when it has one, and that did not change.
                 if self.volume_key.is_some() {

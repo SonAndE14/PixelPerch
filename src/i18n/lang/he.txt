@@ -9,13 +9,7 @@
 +{} background	+{} ברקע
 +{} more	+{} נוספים
 0 min	0 דק'
-1 day	יום אחד
 1 event	אירוע אחד
-1 hour	שעה אחת
-1 min	דקה
-10 min	10 דק'
-30 min	30 דק'
-6 hours	6 שעות
 7 days	7 ימים
 A note before events	תזכורת לפני אירועים
 A thin strip at the end of the dock	פס דק בקצה תחנת העגינה
@@ -37,8 +31,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	אפשר �
 Alt+Space	Alt+רווח
 Always	תמיד
 Animation speed	מהירות הנפשה
+Animation when a minimized window returns from the dock	אנימציה כאשר חלון ממוזער חוזר מהרציף
+Animation when an app window closes	אנימציה בעת סגירת חלון אפליקציה
+Animation when an app window minimizes to the dock	אנימציה בעת מזעור חלון אפליקציה לרציף
+Animation when an app window opens	אנימציה בעת פתיחת חלון אפליקציה
+Animations	אנימציות
 Anime	אנימה
 App	יישום
+App windows	חלונות
 Appearance	מראה
 Apps listed in the Task Manager tab	היישומים שמוצגים בכרטיסיית מנהל המשימות
 Apps not kept	יישומים שלא נשמרים
@@ -50,7 +50,7 @@ Assistants	עוזרים
 Auto	אוטומטי
 Auto-hide	הסתרה אוטומטית
 Automatic	אוטומטי
-Automatic categories	קטגוריות אוטומטיות
+Automatic sections	קטעים אוטומטיים
 Background	רקע
 Battery opens	לחיצה על הסוללה פותחת
 Behaviour	התנהגות
@@ -74,7 +74,6 @@ Cancel	ביטול
 Caps Lock	Caps Lock
 Cast	העברה
 Change	שנה
-Change it by itself	החלפה אוטומטית
 Changing…	משנה…
 Check for updates	בדוק אם יש עדכונים
 Checking the link…	בודק את הקישור…
@@ -103,7 +102,9 @@ Close all windows	סגור את כל החלונות
 Close window	סגור חלון
 Closed corners	פינות במצב סגור
 Closed height	גובה במצב סגור
+Clock size	גודל השעון
 Closed width	רוחב במצב סגור
+Closing windows	סגירת חלונות
 Closing…	סוגר…
 Cloudy	מעונן
 Color filters	מסנני צבע
@@ -162,6 +163,7 @@ Enter opens  ·  Ctrl+Enter shows the folder  ·  Esc closes	Enter פותח  · 
 Events from the calendars you use	אירועים מלוחות השנה שבהם אתה משתמש
 Every screen	כל המסכים
 Extend	הרחב
+Fast	מהיר
 Fetched from LRCLIB using only the song title and artist	מתקבלות מ-LRCLIB לפי שם השיר והאמן בלבד
 File shelf	מדף קבצים
 Files	קבצים
@@ -184,6 +186,7 @@ Forest	יער
 Found 1 event in {} ✓	נמצא אירוע אחד ב-{} ✓
 Found {} events in {} ✓	נמצאו {} אירועים ב-{} ✓
 Frequent	תכופים
+From Windows	מ-Windows
 From the section you switch "Daily" on for in the Wallpapers tab	מהקטגוריה שבה הפעלת "יומי" בכרטיסיית תמונות הרקע
 Full over maximised windows	מלא מעל חלונות מוגדלים
 Full width	רוחב מלא
@@ -212,10 +215,10 @@ Hide the dock	הסתר את תחנת העגינה
 Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	מסתיר את שורת המשימות של Windows. לחיצה ימנית על תחנת העגינה מציגה אותה.
 Hold it down and drag	החזק לחוץ וגרור
 How fast the dock moves	באיזו מהירות תחנת העגינה זזה
+How fast window animations play	מהירות ההנפשות של חלונות
 How large the app icons are	גודל סמלי היישומים
 How long the pointer rests before it opens	כמה זמן המצביע צריך להישאר לפני שהאי נפתח
 How long volume, caps lock… popups stay	כמה זמן נשארים חלונות כמו עוצמת קול ו-Caps Lock
-How often, while the switch above is on	כל כמה זמן, כשהמתג שלמעלה פועל
 How quickly the island opens and closes	באיזו מהירות האי נפתח ונסגר
 How thick the dock is	עובי תחנת העגינה
 How thick the line is over maximised windows	עובי הקו מעל חלונות מוגדלים
@@ -289,6 +292,7 @@ Microphone is muted	המיקרופון מושתק
 Microphone mute	השתקת מיקרופון
 Microphone on the dock	מיקרופון בתחנת העגינה
 Minimal	מינימליסטי
+Minimizing windows	מזעור חלונות
 Mirror Windows notifications in the island	שיקוף הודעות Windows באי
 Mobile hotspot	נקודה חמה לנייד
 Mobile hotspot isn't available on this connection	נקודה חמה לנייד אינה זמינה בחיבור זה
@@ -405,6 +409,7 @@ Open height	גובה במצב פתוח
 Open network	רשת פתוחה
 Open width	רוחב במצב פתוח
 Open {}	פתח את {}
+Opening windows	פתיחת חלונות
 Opens Windows' search	פותח את החיפוש של Windows
 Opens the Search tab from any app	פותח את כרטיסיית החיפוש מכל יישום
 Or copy a website's link or a program's path, then press Paste link.	או העתק קישור לאתר או נתיב של תוכנה, ולאחר מכן לחץ על "הדבק קישור".
@@ -463,9 +468,11 @@ Remove PixelPerch from this PC?	להסיר את PixelPerch ממחשב זה?
 Removing. Windows may ask for your permission…	מסיר. ייתכן ש-Windows יבקש את הרשאתך…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	השאר את המצביע על האי בראש המסך כדי לפתוח אותו. הוא מופעל עם Windows; את זה ואת כל השאר אפשר לשנות בהגדרות שלו.
 Restart	הפעל מחדש
+Restoring windows	שחזור חלונות
 Right	ימין
 Rose	ורד
 Same as Windows	כמו ב-Windows
+Same as minimize	כמו במזעור
 Saved as {}	נשמר בשם {}
 Saved just now	נשמר כרגע
 Saved {} ago	נשמר לפני {}
@@ -506,6 +513,7 @@ Shrink to a thin line so it never covers tabs	התכווץ לקו דק כדי ל
 Side	צד
 Sign-in options	אפשרויות כניסה
 Size	גודל
+Slow	איטי
 Snow	שלג
 Solid when closed	אטום במצב סגור
 Some files are still in use: {}	חלק מהקבצים עדיין בשימוש: {}
@@ -528,6 +536,8 @@ Sticky keys aren't available	מקשים דביקים אינם זמינים
 Stopped; the rest wasn't converted	נעצר; השאר לא הומר
 Storage	אחסון
 Sunset	שקיעה
+Super fast	מהיר מאוד
+Super slow	איטי מאוד
 Support PixelPerch	תמוך ב-PixelPerch
 Synced lyrics	מילים מסונכרנות
 Tabs	כרטיסיות
@@ -739,20 +749,8 @@ under 1 min	פחות מדקה
 {}d	{} ימ'
 {}h	{} שע'
 {}m	{} דק'
-Animations	אנימציות
-App windows	חלונות
-From Windows	מ-Windows
-Closing windows	סגירת חלונות
-Animation when a minimized window returns from the dock	אנימציה כאשר חלון ממוזער חוזר מהרציף
-Animation when an app window closes	אנימציה בעת סגירת חלון אפליקציה
-Animation when an app window minimizes to the dock	אנימציה בעת מזעור חלון אפליקציה לרציף
-Animation when an app window opens	אנימציה בעת פתיחת חלון אפליקציה
-Minimizing windows	מזעור חלונות
-Opening windows	פתיחת חלונות
-Restoring windows	שחזור חלונות
-Same as minimize	כמו במזעור
-How fast window animations play	מהירות ההנפשות של חלונות
-Super slow	איטי מאוד
-Slow	איטי
-Fast	מהיר
-Super fast	מהיר מאוד
+Centred	ממורכז
+From the top	מלמעלה
+Icons on a side dock	סמלים בדוק צדדי
+Start at the top and add below, or centred along the side	להתחיל מלמעלה ולהוסיף מתחת, או למרכז לאורך הצד
+Player doesn't report progress	הנגן אינו מדווח על התקדמות

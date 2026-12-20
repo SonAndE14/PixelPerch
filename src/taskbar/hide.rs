@@ -135,6 +135,19 @@ impl Hiding {
     }
 }
 
+/// Once open, keep the dock out across the entire gap to its calling
+/// edge. Use actual screen pixels, including rounding at fractional DPI.
+/// This strip is only for pointer checks, never a window or a click target.
+pub fn keep_open_strip(dock: RectI, screen: RectI, minimum: i32, side: Side) -> RectI {
+    let gap = match side {
+        Side::Bottom => screen.bottom - dock.bottom,
+        Side::Top => dock.top - screen.top,
+        Side::Left => dock.left - screen.left,
+        Side::Right => screen.right - dock.right,
+    };
+    strip_rect(dock, screen, minimum.max(gap), side)
+}
+
 /// The strip of a tucked dock's window (physical px): `t` thick, against the
 /// screen's edge. At the bottom it is the whole edge, as with Windows' own
 /// taskbar; at the others it is only as long as the dock, as windows have
@@ -246,6 +259,40 @@ mod tests {
         // The window goes: the dock is simply out.
         let h = h.call().set_cover(Cover::Clear, false);
         assert_eq!((h.place(), h.watching()), (Place::Out, false));
+    }
+
+    #[test]
+    fn crossing_the_bottom_gap_never_hides_an_open_dock_while_moving() {
+        let out = Hiding::default().set_cover(Cover::Window, false).call();
+        for (screen, gap) in [
+            (RectI { left: -2560, top: 0, right: 0, bottom: 1440 }, 6),
+            (RectI { left: 2560, top: -154, right: 6400, bottom: 2006 }, 9),
+        ] {
+            let dock = RectI { left: screen.left + 400, top: screen.bottom - gap - 99, right: screen.right - 400, bottom: screen.bottom - gap };
+            let strip = keep_open_strip(dock, screen, 2, Side::Bottom);
+            let called = strip_rect(dock, screen, 2, Side::Bottom);
+            assert_eq!(called.height(), 2);
+            assert!(!called.contains(dock.left, dock.bottom));
+            for x in [screen.left, dock.left, dock.right, screen.right - 1] {
+                for y in dock.bottom..screen.bottom {
+                    assert_eq!(out.look(strip.contains(x, y)).look(strip.contains(x, y)).place(), Place::Out);
+                }
+            }
+            for (x, y) in [(screen.left - 1, dock.bottom), (screen.right, dock.bottom), (dock.left, screen.bottom), (screen.left, dock.bottom - 1)] {
+                assert_eq!(out.look(strip.contains(x, y)).look(strip.contains(x, y)).place(), Place::Tucked);
+            }
+        }
+    }
+
+    #[test]
+    fn the_gap_respects_side_dock_ends_and_flush_docks_keep_their_edge() {
+        let left = RectI { left: 8, right: 58, ..DOCK };
+        let right = RectI { left: 1862, right: 1912, ..DOCK };
+        let top = RectI { left: 500, top: 8, right: 1000, bottom: 58 };
+        assert_eq!(keep_open_strip(left, SCREEN, 2, Side::Left), RectI { left: 0, right: 8, ..left });
+        assert_eq!(keep_open_strip(right, SCREEN, 2, Side::Right), RectI { left: 1912, right: 1920, ..right });
+        assert_eq!(keep_open_strip(top, SCREEN, 2, Side::Top), RectI { top: 0, bottom: 8, ..top });
+        assert_eq!(keep_open_strip(DOCK, SCREEN, 2, Side::Left), strip_rect(DOCK, SCREEN, 2, Side::Left));
     }
 
     #[test]

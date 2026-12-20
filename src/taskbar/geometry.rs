@@ -60,13 +60,19 @@ pub fn reserve_rect(monitor: RectI, scale: f32, thick_dip: f32, gap_dip: f32, si
 }
 
 /// The dock window: `gap_dip` in from the screen-edge side of `area`,
-/// centred along it, and never longer than it.
-pub fn dock_rect(area: RectI, scale: f32, thick_dip: f32, gap_dip: f32, len_dip: f32, side: Side) -> RectI {
+/// centred along it, and never longer than it. Down a side with `top` it
+/// sits at the top instead, `gap_dip` below it, so growing apps extend it
+/// downwards and no gap opens above.
+pub fn dock_rect(area: RectI, scale: f32, thick_dip: f32, gap_dip: f32, len_dip: f32, side: Side, top: bool) -> RectI {
     let px = |d: f32| (d * scale).round() as i32;
     let (t, g) = (px(thick_dip), px(gap_dip));
     let span = if side.is_vertical() { area.bottom - area.top } else { area.right - area.left };
     let len = px(len_dip).min(span);
-    let a = if side.is_vertical() { area.top } else { area.left } + (span - len) / 2;
+    let a = if side.is_vertical() && top {
+        area.top + g
+    } else {
+        (if side.is_vertical() { area.top } else { area.left }) + (span - len) / 2
+    };
     match side {
         Side::Bottom => RectI { left: a, top: area.bottom - g - t, right: a + len, bottom: area.bottom - g },
         Side::Top => RectI { left: a, top: area.top + g, right: a + len, bottom: area.top + g + t },
@@ -210,10 +216,11 @@ mod tests {
     }
 
     #[test]
-    fn dock_floats_in_the_middle_of_its_side() {
+    fn dock_floats_in_the_middle_of_its_bottom_and_at_the_top_of_its_side_when_asked() {
         let m = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
-        assert_eq!(dock_rect(m, 1.25, 48.0, 8.0, 400.0, Side::Bottom), RectI { left: 710, top: 1010, right: 1210, bottom: 1070 });
-        assert_eq!(dock_rect(m, 1.25, 48.0, 8.0, 400.0, Side::Left), RectI { left: 10, top: 290, right: 70, bottom: 790 });
+        assert_eq!(dock_rect(m, 1.25, 48.0, 8.0, 400.0, Side::Bottom, true), RectI { left: 710, top: 1010, right: 1210, bottom: 1070 });
+        assert_eq!(dock_rect(m, 1.25, 48.0, 8.0, 400.0, Side::Left, true), RectI { left: 10, top: 10, right: 70, bottom: 510 });
+        assert_eq!(dock_rect(m, 1.25, 48.0, 8.0, 400.0, Side::Left, false), RectI { left: 10, top: 290, right: 70, bottom: 790 });
     }
 
     #[test]

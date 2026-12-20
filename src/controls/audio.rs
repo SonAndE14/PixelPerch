@@ -5,7 +5,7 @@ use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Foundation::S_OK;
 use windows::Win32::Media::Audio::{
     AudioSessionStateExpired, DEVICE_STATE_ACTIVE, EDataFlow, IAudioSessionControl2, IAudioSessionManager2, IMMDevice,
-    IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator, eCapture, eConsole, eRender,
+    IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator, eCapture, eCommunications, eConsole, eRender,
 };
 use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree, STGM_READ};
 use windows::core::{Interface, PCWSTR, Result};
@@ -94,8 +94,21 @@ impl Audio {
         unsafe { e.GetMute().ok().map(|b| b.as_bool()) }
     }
 
+    /// Mutes the default microphone and, when it is another device, the one
+    /// Windows gives calls: with a headset the two can differ, and muting
+    /// only the first lets the call still hear.
     pub fn set_mic_mute(&self, on: bool) -> Result<()> {
-        unsafe { self.endpoint(eCapture)?.SetMute(on, std::ptr::null()) }
+        let mute = |d: &IMMDevice| unsafe { d.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)?.SetMute(on, std::ptr::null()) };
+        let main = unsafe { self.enumerator.GetDefaultAudioEndpoint(eCapture, eConsole)? };
+        mute(&main)?;
+        let calls = unsafe { self.enumerator.GetDefaultAudioEndpoint(eCapture, eCommunications) }.ok();
+        if let Some(calls) = calls.filter(|c| calls_mic_is_other(device_id(&main).as_deref(), device_id(c).as_deref())) {
+            // The default one is muted already and shown so: don't report it as failed.
+            if let Err(e) = mute(&calls) {
+                crate::log::debug(&format!("mute of the microphone for calls failed: {e}"));
+            }
+        }
+        Ok(())
     }
 
     /// The apps playing through the default speakers, each with its level.
@@ -171,6 +184,13 @@ fn session(c: IAudioSessionControl2) -> Option<(Session, ISimpleAudioVolume)> {
         let muted = vol.GetMute().ok()?.as_bool();
         Some((Session { key, name, level, muted }, vol))
     }
+}
+
+/// Whether the microphone for calls needs a mute of its own: it exists and
+/// is not the default one. An id that can't be read counts as another
+/// device, since muting one twice does no harm.
+fn calls_mic_is_other(main: Option<&str>, calls: Option<&str>) -> bool {
+    calls.is_some_and(|c| main != Some(c))
 }
 
 fn device_id(d: &IMMDevice) -> Option<String> {
@@ -261,6 +281,63 @@ mod tests {
         let named = apps.iter().filter(|a| !a.name.is_empty()).count();
         println!("apps with sound sessions: {}, named: {named}", apps.len());
         assert_eq!(named, apps.len());
+    }
+
+    #[test]
+    fn the_microphone_for_calls_is_muted_only_when_it_is_another_device() {
+        assert!(!calls_mic_is_other(Some("mic"), Some("mic")), "same device: one mute, as before");
+        assert!(calls_mic_is_other(Some("mic"), Some("headset")));
+        assert!(!calls_mic_is_other(Some("mic"), None), "no microphone for calls: the default one alone");
+        assert!(calls_mic_is_other(None, Some("headset")), "an unreadable id: muting twice does no harm");
+    }
+
+    /// Live check on this PC (run with --ignored, a headset connected as the
+    /// microphone for calls, no call going on). Both mutes are put back,
+    /// even when it fails; no device names are printed.
+    #[test]
+    #[ignore]
+    fn live_muting_the_mic_also_mutes_the_one_for_calls() {
+        use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
+        let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
+        let audio = Audio::new().expect("audio");
+        let device = |role| unsafe { audio.enumerator.GetDefaultAudioEndpoint(eCapture, role) }.expect("a microphone");
+        let (main, calls) = (device(eConsole), device(eCommunications));
+        assert!(
+            device_id(&main) != device_id(&calls),
+            "not a valid check: the default microphone is also the one for calls; connect a headset and make it the default for calls"
+        );
+        let volume = |d: &IMMDevice| -> IAudioEndpointVolume { unsafe { d.Activate(CLSCTX_ALL, None) }.expect("its volume") };
+        let (main, calls) = (volume(&main), volume(&calls));
+        let muted = |e: &IAudioEndpointVolume| unsafe { e.GetMute() }.expect("mute").as_bool();
+
+        struct PutBack(Vec<(IAudioEndpointVolume, bool)>);
+        impl Drop for PutBack {
+            fn drop(&mut self) {
+                for (e, m) in &self.0 {
+                    let _ = unsafe { e.SetMute(*m, std::ptr::null()) };
+                }
+            }
+        }
+        let _put_back = PutBack(vec![(main.clone(), muted(&main)), (calls.clone(), muted(&calls))]);
+
+        // A Bluetooth headset takes its mute a moment later: wait up to 2 s.
+        let settle = |want: bool| {
+            let read = || (muted(&main), muted(&calls));
+            for _ in 0..40 {
+                if read() == (want, want) {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            read()
+        };
+        audio.set_mic_mute(true).expect("mute");
+        let after_mute = settle(true);
+        audio.set_mic_mute(false).expect("unmute");
+        let after_unmute = settle(false);
+        println!("(default, for calls) muted after mute: {after_mute:?}, after unmute: {after_unmute:?}");
+        assert_eq!(after_mute, (true, true), "muting reaches both microphones");
+        assert_eq!(after_unmute, (false, false), "unmuting too");
     }
 }
 

@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	Windows �
 Alt+Space	Alt+Space
 Always	항상
 Animation speed	애니메이션 속도
+Animation when a minimized window returns from the dock	최소화된 창이 독에서 돌아올 때의 애니메이션
+Animation when an app window closes	앱 창이 닫힐 때의 애니메이션
+Animation when an app window minimizes to the dock	앱 창이 독으로 최소화될 때의 애니메이션
+Animation when an app window opens	앱 창이 열릴 때의 애니메이션
+Animations	애니메이션
 Anime	애니
 App	앱
+App windows	창
 Appearance	외관
 Apps listed in the Task Manager tab	작업 관리자 탭에 표시되는 앱
 Apps on each screen	화면별 앱
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	앱, Windows 설정, 파일을 �
 Area	영역
 Auto	자동
 Auto-hide	자동 숨기기
+Automatic sections	자동 변경 섹션
 Background	배경
 Battery opens	배터리 클릭 시
 Behaviour	동작
@@ -46,6 +53,22 @@ Bluetooth is off	Bluetooth가 꺼져 있음
 Bottom	아래쪽
 Brightness	밝기
 Built-in screen	내장 화면
+Choose folder	폴더 선택
+Closing windows	창 닫기
+Couldn't open the picture	사진을 열 수 없습니다
+Fast	빠르게
+From Windows	Windows 기본
+How fast window animations play	창 애니메이션 재생 속도
+Minimizing windows	창 최소화
+No pictures in that folder	그 폴더에 사진이 없습니다
+None picked: the section the tab's switch is on	선택 없음: 탭의 스위치가 있는 섹션
+None: the internet's sections only	없음: 인터넷 섹션만
+One of them at random each time	매번 그중 하나가 무작위로
+Open folder	폴더 열기
+Opening windows	창 열기
+Pictures folder	사진 폴더
+Restoring windows	창 복원
+Same as minimize	최소화와 동일
 Screen {}	화면 {}
 Brightness can't be changed on this screen	이 화면에서는 밝기를 변경할 수 없습니다
 Busy	바쁨
@@ -81,6 +104,7 @@ Close all windows	모든 창 닫기
 Close window	창 닫기
 Closed corners	닫힘 상태 모서리
 Closed height	닫힘 상태 높이
+Clock size	시계 크기
 Closed width	닫힘 상태 너비
 Closing…	닫는 중…
 Cloudy	흐림
@@ -428,11 +452,13 @@ Show notch	노치 표시
 Show notifications	알림 표시
 Show tray icon	트레이 아이콘 표시
 Showers	소나기
+Shown as one more section, beside the internet's	인터넷 섹션 옆에 하나 더 표시됩니다
 Shows when it's muted or in use; a click opens its settings	마이크가 음소거 상태이거나 사용 중일 때 표시됩니다. 클릭하면 마이크 설정이 열립니다
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side	위치
 Sign-in options	로그인 옵션
 Size	크기
+Slow	느리게
 Snow	눈
 Solid when closed	닫혔을 때 불투명
 Some files are still in use: {}	일부 파일이 아직 사용 중입니다: {}
@@ -451,6 +477,8 @@ Sticky keys aren't available	고정 키를 사용할 수 없습니다
 Stopped; the rest wasn't converted	중지됨. 나머지는 변환되지 않았습니다
 Storage	저장소
 Sunset	노을
+Super fast	매우 빠르게
+Super slow	매우 느리게
 Synced lyrics	동기화된 가사
 Tabs	탭
 Task Manager	작업 관리자
@@ -540,6 +568,7 @@ Updated	업데이트됨
 Updates	업데이트
 Updates come from the Microsoft Store	업데이트는 Microsoft Store에서 제공됩니다
 Use PixelPerch's taskbar	PixelPerch 작업 표시줄 사용
+Use internet only	인터넷만 사용
 VPN	VPN
 Version {}	버전 {}
 Violet	바이올렛
@@ -557,6 +586,7 @@ Whatever you start shows up here	재생하는 음악이 여기에 표시됩니�
 When nothing is playing	재생 중이 아닐 때
 Where PixelPerch goes	PixelPerch 설치 위치
 Where things are kept, and the version	저장 위치 및 버전
+Where your pictures are	사진이 있는 곳
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has, and their keys	열린 아일랜드의 탭과 단축키
 While something plays	재생 중일 때
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
 Frequent	자주 사용
 Pinned	고정됨
 Tray icons	트레이 아이콘
-1 min	1분
-10 min	10분
-30 min	30분
-1 hour	1시간
-6 hours	6시간
-1 day	1일
-No pictures in that folder	그 폴더에 사진이 없습니다
-Couldn't open the picture	사진을 열 수 없습니다
-Change it by itself	자동으로 바꾸기
-Pictures folder	사진 폴더
-Shown as one more section, beside the internet's	인터넷 섹션 옆에 하나 더 표시됩니다
-Where your pictures are	사진이 있는 곳
-None: the internet's sections only	없음: 인터넷 섹션만
-Choose folder	폴더 선택
-Open folder	폴더 열기
-Use internet only	인터넷만 사용
-How often, while the switch above is on	위 스위치가 켜져 있는 동안의 간격
-Automatic categories	자동 변경 카테고리
-One of them at random each time	매번 그중 하나가 무작위로
-None picked: the section the tab's switch is on	선택 없음: 탭의 스위치가 있는 섹션
 Hidden	숨김
-Animations	애니메이션
-App windows	창
-From Windows	Windows 기본
-Closing windows	창 닫기
-Animation when a minimized window returns from the dock	최소화된 창이 독에서 돌아올 때의 애니메이션
-Animation when an app window closes	앱 창이 닫힐 때의 애니메이션
-Animation when an app window minimizes to the dock	앱 창이 독으로 최소화될 때의 애니메이션
-Animation when an app window opens	앱 창이 열릴 때의 애니메이션
-Minimizing windows	창 최소화
-Opening windows	창 열기
-Restoring windows	창 복원
-Same as minimize	최소화와 동일
-How fast window animations play	창 애니메이션 재생 속도
-Super slow	매우 느리게
-Slow	느리게
-Fast	빠르게
-Super fast	매우 빠르게
+Centred	가운데
+From the top	위에서
+Icons on a side dock	측면 독의 아이콘
+Start at the top and add below, or centred along the side	위에서 시작해 아래에 추가하거나 측면을 따라 가운데 정렬
+Player doesn't report progress	플레이어가 재생 진행률을 제공하지 않습니다

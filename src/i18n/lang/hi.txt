@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	इसे 
 Alt+Space	Alt+Space
 Always	हमेशा
 Animation speed	एनिमेशन गति
+Animation when a minimized window returns from the dock	मिनीमाइज़ की गई विंडो डॉक से वापस आने पर एनीमेशन
+Animation when an app window closes	ऐप विंडो बंद होने पर एनीमेशन
+Animation when an app window minimizes to the dock	ऐप विंडो डॉक में मिनीमाइज़ होने पर एनीमेशन
+Animation when an app window opens	ऐप विंडो खुलने पर एनीमेशन
+Animations	एनिमेशन
 Anime	एनीमे
 App	ऐप
+App windows	विंडो
 Appearance	रूप
 Apps listed in the Task Manager tab	कार्य प्रबंधक टैब में दिखने वाले ऐप्स
 Apps on each screen	हर स्क्रीन पर ऐप्स
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	ऐप्स, Windows सेट�
 Area	क्षेत्र
 Auto	स्वतः
 Auto-hide	स्वतः छिपाएँ
+Automatic sections	अपने आप बदलने वाले अनुभाग
 Background	पृष्ठभूमि
 Battery opens	बैटरी क्लिक पर खुले
 Behaviour	व्यवहार
@@ -46,6 +53,22 @@ Bluetooth is off	Bluetooth बंद है
 Bottom	नीचे
 Brightness	चमक
 Built-in screen	बिल्ट-इन स्क्रीन
+Choose folder	फ़ोल्डर चुनें
+Closing windows	विंडो बंद करना
+Couldn't open the picture	तस्वीर नहीं खुल सकी
+Fast	तेज़
+From Windows	Windows से
+How fast window animations play	विंडो एनीमेशन कितनी तेज़ चलें
+Minimizing windows	विंडो मिनीमाइज़ करना
+No pictures in that folder	उस फ़ोल्डर में कोई तस्वीर नहीं है
+None picked: the section the tab's switch is on	कोई नहीं चुना: जिस अनुभाग पर टैब का स्विच है
+None: the internet's sections only	कोई नहीं: सिर्फ़ इंटरनेट के अनुभाग
+One of them at random each time	हर बार इनमें से कोई एक
+Open folder	फ़ोल्डर खोलें
+Opening windows	विंडो खोलना
+Pictures folder	तस्वीरों का फ़ोल्डर
+Restoring windows	विंडो रीस्टोर करना
+Same as minimize	मिनीमाइज़ जैसा ही
 Screen {}	स्क्रीन {}
 Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
 Busy	व्यस्त
@@ -81,6 +104,7 @@ Close all windows	सभी विंडो बंद करें
 Close window	विंडो बंद करें
 Closed corners	बंद होने पर कोने
 Closed height	बंद होने पर ऊँचाई
+Clock size	घड़ी का आकार
 Closed width	बंद होने पर चौड़ाई
 Closing…	बंद हो रहा है…
 Cloudy	बादल
@@ -428,11 +452,13 @@ Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Showers	बौछारें
+Shown as one more section, beside the internet's	इंटरनेट वाले अनुभागों के साथ एक और अनुभाग की तरह दिखता है
 Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side	किनारा
 Sign-in options	साइन-इन विकल्प
 Size	आकार
+Slow	धीमा
 Snow	बर्फ़
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
@@ -451,6 +477,8 @@ Sticky keys aren't available	स्टिकी कुंजियाँ उप�
 Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
 Storage	संग्रहण
 Sunset	सूर्यास्त
+Super fast	बहुत तेज़
+Super slow	बहुत धीमा
 Synced lyrics	सिंक किए गए बोल
 Tabs	टैब
 Task Manager	कार्य प्रबंधक
@@ -540,6 +568,7 @@ Updated	अपडेट हो गया
 Updates	अपडेट
 Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
 Use PixelPerch's taskbar	PixelPerch का टास्कबार उपयोग करें
+Use internet only	सिर्फ़ इंटरनेट इस्तेमाल करें
 VPN	VPN
 Version {}	संस्करण {}
 Violet	बैंगनी
@@ -557,6 +586,7 @@ Whatever you start shows up here	आप जो भी चलाएँगे, व
 When nothing is playing	जब कुछ नहीं चल रहा हो
 Where PixelPerch goes	PixelPerch कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
+Where your pictures are	आपकी तस्वीरें कहाँ हैं
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
 While something plays	कुछ चलने के दौरान
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डि�
 Frequent	बार-बार
 Pinned	पिन किए गए
 Tray icons	ट्रे आइकन
-1 min	1 मिनट
-10 min	10 मिनट
-30 min	30 मिनट
-1 hour	1 घंटा
-6 hours	6 घंटे
-1 day	1 दिन
-No pictures in that folder	उस फ़ोल्डर में कोई तस्वीर नहीं है
-Couldn't open the picture	तस्वीर नहीं खुल सकी
-Change it by itself	अपने आप बदले
-Pictures folder	तस्वीरों का फ़ोल्डर
-Shown as one more section, beside the internet's	इंटरनेट वाले अनुभागों के साथ एक और अनुभाग की तरह दिखता है
-Where your pictures are	आपकी तस्वीरें कहाँ हैं
-None: the internet's sections only	कोई नहीं: सिर्फ़ इंटरनेट के अनुभाग
-Choose folder	फ़ोल्डर चुनें
-Open folder	फ़ोल्डर खोलें
-Use internet only	सिर्फ़ इंटरनेट इस्तेमाल करें
-How often, while the switch above is on	कितनी बार, जब तक ऊपर वाला स्विच चालू है
-Automatic categories	अपने आप बदलने वाली श्रेणियाँ
-One of them at random each time	हर बार इनमें से कोई एक
-None picked: the section the tab's switch is on	कोई नहीं चुना: जिस अनुभाग पर टैब का स्विच है
 Hidden	छिपा हुआ
-Animations	एनिमेशन
-App windows	विंडो
-From Windows	Windows से
-Closing windows	विंडो बंद करना
-Animation when a minimized window returns from the dock	मिनीमाइज़ की गई विंडो डॉक से वापस आने पर एनीमेशन
-Animation when an app window closes	ऐप विंडो बंद होने पर एनीमेशन
-Animation when an app window minimizes to the dock	ऐप विंडो डॉक में मिनीमाइज़ होने पर एनीमेशन
-Animation when an app window opens	ऐप विंडो खुलने पर एनीमेशन
-Minimizing windows	विंडो मिनीमाइज़ करना
-Opening windows	विंडो खोलना
-Restoring windows	विंडो रीस्टोर करना
-Same as minimize	मिनीमाइज़ जैसा ही
-How fast window animations play	विंडो एनीमेशन कितनी तेज़ चलें
-Super slow	बहुत धीमा
-Slow	धीमा
-Fast	तेज़
-Super fast	बहुत तेज़
+Centred	केंद्रित
+From the top	ऊपर से
+Icons on a side dock	किनारे के डॉक पर आइकन
+Start at the top and add below, or centred along the side	ऊपर से शुरू करें और नीचे जोड़ें, या किनारे के साथ केंद्र में रखें
+Player doesn't report progress	प्लेयर प्रगति की जानकारी नहीं देता

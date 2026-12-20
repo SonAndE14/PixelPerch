@@ -51,7 +51,7 @@ pub enum AppEvent {
     /// config.toml failed to parse; the last good config stays active.
     ConfigError(crate::config::ConfigError),
     /// Master volume changed (0..=1).
-    Volume { level: f32, muted: bool },
+    Volume { level: f32, muted: bool, popup: bool },
     MicMuted(bool),
     CapsLock(bool),
     Brightness(u8),

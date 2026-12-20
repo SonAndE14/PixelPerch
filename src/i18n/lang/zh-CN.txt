@@ -26,8 +26,14 @@ Allow it in Windows Settings › Privacy & security › Notifications	请在 Win
 Alt+Space	Alt+Space
 Always	始终
 Animation speed	动画速度
+Animation when a minimized window returns from the dock	最小化窗口从程序坞恢复时的动画
+Animation when an app window closes	关闭应用窗口时的动画
+Animation when an app window minimizes to the dock	将应用窗口最小化到程序坞时的动画
+Animation when an app window opens	打开应用窗口时的动画
+Animations	动画
 Anime	动漫
 App	应用
+App windows	窗口
 Appearance	外观
 Apps listed in the Task Manager tab	任务管理器标签页中显示的应用数
 Apps on each screen	每个屏幕上的应用
@@ -35,6 +41,7 @@ Apps, Windows settings and your files, by name	按名称查找应用、Windows �
 Area	区域
 Auto	自动
 Auto-hide	自动隐藏
+Automatic sections	自动更换的分区
 Background	背景
 Battery opens	单击电池时打开
 Behaviour	行为
@@ -46,6 +53,22 @@ Bluetooth is off	蓝牙已关闭
 Bottom	底部
 Brightness	亮度
 Built-in screen	内置屏幕
+Choose folder	选择文件夹
+Closing windows	关闭窗口
+Couldn't open the picture	无法打开图片
+Fast	快速
+From Windows	Windows 默认
+How fast window animations play	窗口动画的播放速度
+Minimizing windows	最小化窗口
+No pictures in that folder	那个文件夹里没有图片
+None picked: the section the tab's switch is on	未选择：标签页开关所在分类
+None: the internet's sections only	无：只用联网分类
+One of them at random each time	每次从中随机一个
+Open folder	打开文件夹
+Opening windows	打开窗口
+Pictures folder	图片文件夹
+Restoring windows	恢复窗口
+Same as minimize	与最小化相同
 Screen {}	屏幕 {}
 Brightness can't be changed on this screen	无法更改此屏幕的亮度
 Busy	忙碌
@@ -81,6 +104,7 @@ Close all windows	关闭所有窗口
 Close window	关闭窗口
 Closed corners	收起时圆角
 Closed height	收起时高度
+Clock size	时钟大小
 Closed width	收起时宽度
 Closing…	正在关闭…
 Cloudy	阴
@@ -428,11 +452,13 @@ Show notch	显示刘海
 Show notifications	显示通知
 Show tray icon	显示托盘图标
 Showers	阵雨
+Shown as one more section, beside the internet's	作为一个分类显示在联网分类旁边
 Shows when it's muted or in use; a click opens its settings	麦克风静音或使用中时显示，单击可打开麦克风设置
 Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side	位置
 Sign-in options	登录选项
 Size	大小
+Slow	慢速
 Snow	雪
 Solid when closed	收起时不透明
 Some files are still in use: {}	部分文件仍在使用中：{}
@@ -451,6 +477,8 @@ Sticky keys aren't available	粘滞键不可用
 Stopped; the rest wasn't converted	已停止；其余文件未转换
 Storage	存储
 Sunset	日落
+Super fast	极快
+Super slow	极慢
 Synced lyrics	同步歌词
 Tabs	标签页
 Task Manager	任务管理器
@@ -540,6 +568,7 @@ Updated	已更新
 Updates	更新
 Updates come from the Microsoft Store	更新来自 Microsoft Store
 Use PixelPerch's taskbar	使用 PixelPerch 的任务栏
+Use internet only	只用联网
 VPN	VPN
 Version {}	版本 {}
 Violet	紫罗兰
@@ -557,6 +586,7 @@ Whatever you start shows up here	你启动的任何程序都会显示在这里
 When nothing is playing	未播放时
 Where PixelPerch goes	PixelPerch 的安装位置
 Where things are kept, and the version	数据存放位置和版本
+Where your pictures are	你的图片在哪里
 Which monitor shows the island	在哪个显示器上显示灵动岛
 Which tabs the open island has, and their keys	灵动岛展开后的标签页及其快捷键
 While something plays	播放时
@@ -717,41 +747,9 @@ Bluetooth devices disconnecting	蓝牙设备断开连接
 Frequent	常用
 Pinned	已固定
 Tray icons	托盘图标
-1 min	1 分钟
-10 min	10 分钟
-30 min	30 分钟
-1 hour	1 小时
-6 hours	6 小时
-1 day	1 天
-No pictures in that folder	那个文件夹里没有图片
-Couldn't open the picture	无法打开图片
-Change it by itself	自动更换
-Pictures folder	图片文件夹
-Shown as one more section, beside the internet's	作为一个分类显示在联网分类旁边
-Where your pictures are	你的图片在哪里
-None: the internet's sections only	无：只用联网分类
-Choose folder	选择文件夹
-Open folder	打开文件夹
-Use internet only	只用联网
-How often, while the switch above is on	上方开关开启时的间隔
-Automatic categories	自动更换的分类
-One of them at random each time	每次从中随机一个
-None picked: the section the tab's switch is on	未选择：标签页开关所在分类
 Hidden	隐藏
-Animations	动画
-App windows	窗口
-From Windows	Windows 默认
-Closing windows	关闭窗口
-Animation when a minimized window returns from the dock	最小化窗口从程序坞恢复时的动画
-Animation when an app window closes	关闭应用窗口时的动画
-Animation when an app window minimizes to the dock	将应用窗口最小化到程序坞时的动画
-Animation when an app window opens	打开应用窗口时的动画
-Minimizing windows	最小化窗口
-Opening windows	打开窗口
-Restoring windows	恢复窗口
-Same as minimize	与最小化相同
-How fast window animations play	窗口动画的播放速度
-Super slow	极慢
-Slow	慢速
-Fast	快速
-Super fast	极快
+Centred	居中
+From the top	顶部
+Icons on a side dock	侧边程序坞上的图标
+Start at the top and add below, or centred along the side	从顶部开始并向下添加，或沿侧边居中
+Player doesn't report progress	该播放器未向系统上报进度

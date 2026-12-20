@@ -195,7 +195,7 @@ impl Host {
         let b = &self.bars[i];
         let out = b.hiding.place() == Place::Out;
         (out && pointer_in(b.rect))
-            || (b.hiding.watching() && pointer_in(b.strip()))
+            || (out && pointer_in(b.keep_open_strip()))
             || self.flyout.as_ref().is_some_and(|f| f.bar == i)
             || self.peek.as_ref().is_some_and(|p| p.bar == i)
             || (out && menu_against(b.rect, b.monitor.rect))
