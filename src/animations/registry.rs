@@ -115,7 +115,7 @@ pub fn available(kind: Kind) -> impl Iterator<Item = &'static dyn Effect> {
 /// Returns `None` when `"windows"` is chosen (or unknown).
 pub fn resolve(kind: Kind, cfg: &AnimationsCfg) -> Option<&'static dyn Effect> {
     let name = match kind {
-        Kind::Open => cfg.open.as_str(),
+        Kind::Open => cfg.effective_open(),
         Kind::Close => cfg.effective_close(),
         Kind::Minimize => cfg.effective_minimize(),
         Kind::Restore => {

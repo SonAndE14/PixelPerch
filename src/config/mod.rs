@@ -755,16 +755,6 @@ pub enum AnimSpeed {
 }
 
 impl AnimSpeed {
-    pub fn name(self) -> &'static str {
-        match self {
-            AnimSpeed::SuperSlow => "super_slow",
-            AnimSpeed::Slow => "slow",
-            AnimSpeed::Normal => "normal",
-            AnimSpeed::Fast => "fast",
-            AnimSpeed::SuperFast => "super_fast",
-        }
-    }
-
     /// Duration multiplier (>1.0 slower, <1.0 faster).
     pub fn pace(self) -> f32 {
         match self {
